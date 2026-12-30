@@ -1,0 +1,362 @@
+{
+  "Name": "双温区并联双蒸发器",
+  "Reference": "DEF",
+  "Auxiliary": 0,
+  "Fast": false,
+  "Streams": [
+    {
+      "Id": 1,
+      "Name": "吸气",
+      "File": "R134A.FLD",
+      "Flow": 0.06,
+      "P": 132.73480069418378,
+      "H": 390.63074171542
+    },
+    {
+      "Id": 2,
+      "Name": "排气",
+      "File": "R134A.FLD",
+      "Flow": 0.06,
+      "P": 1016.5916527200344,
+      "H": 448.7288328675428
+    },
+    {
+      "Id": 3,
+      "Name": "冷凝液",
+      "File": "R134A.FLD",
+      "Flow": 0.06,
+      "P": 1016.5916527200344,
+      "H": 248.9933753088388
+    },
+    {
+      "Id": 4,
+      "Name": "冷藏进液",
+      "File": "R134A.FLD",
+      "Flow": 0.035,
+      "P": 1016.5916527200344,
+      "H": 248.9933753088388
+    },
+    {
+      "Id": 5,
+      "Name": "冷冻进液",
+      "File": "R134A.FLD",
+      "Flow": 0.025,
+      "P": 1016.5916527200344,
+      "H": 248.9933753088388
+    },
+    {
+      "Id": 6,
+      "Name": "冷藏阀后",
+      "File": "R134A.FLD",
+      "Flow": 0.035,
+      "P": 314.6190137393397,
+      "H": 248.9933753088388
+    },
+    {
+      "Id": 7,
+      "Name": "冷藏回气",
+      "File": "R134A.FLD",
+      "Flow": 0.035,
+      "P": 314.6190137393397,
+      "H": 404.27663193683406
+    },
+    {
+      "Id": 8,
+      "Name": "背压阀后",
+      "File": "R134A.FLD",
+      "Flow": 0.035,
+      "P": 132.73480069418378,
+      "H": 404.27663193683406
+    },
+    {
+      "Id": 9,
+      "Name": "冷冻阀后",
+      "File": "R134A.FLD",
+      "Flow": 0.025,
+      "P": 132.73480069418378,
+      "H": 248.9933753088388
+    },
+    {
+      "Id": 10,
+      "Name": "冷冻回气",
+      "File": "R134A.FLD",
+      "Flow": 0.025,
+      "P": 132.73480069418378,
+      "H": 390.63074171542
+    }
+  ],
+  "Units": [
+    {
+      "Type": "Compressor",
+      "Name": "压缩机",
+      "Mode": "Offset",
+      "In": [
+        0
+      ],
+      "Out": [
+        1
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Exchanger",
+      "Name": "冷凝器",
+      "Mode": "Offset",
+      "In": [
+        1
+      ],
+      "Out": [
+        2
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 25,
+      "Capacity": 2.8,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Splitter",
+      "Name": "分流器",
+      "Mode": "Offset",
+      "In": [
+        2
+      ],
+      "Out": [
+        3,
+        4
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Valve",
+      "Name": "冷藏膨胀阀",
+      "Mode": "Offset",
+      "In": [
+        3
+      ],
+      "Out": [
+        5
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Exchanger",
+      "Name": "冷藏蒸发器",
+      "Mode": "Offset",
+      "In": [
+        5
+      ],
+      "Out": [
+        6
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 1.8,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": true,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Regulator",
+      "Name": "背压调节阀",
+      "Mode": "Offset",
+      "In": [
+        6
+      ],
+      "Out": [
+        7
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Valve",
+      "Name": "冷冻膨胀阀",
+      "Mode": "Offset",
+      "In": [
+        4
+      ],
+      "Out": [
+        8
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Exchanger",
+      "Name": "冷冻蒸发器",
+      "Mode": "Offset",
+      "In": [
+        8
+      ],
+      "Out": [
+        9
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": -10,
+      "Capacity": 1.8,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": true,
+      "EqualPressure": false
+    },
+    {
+      "Type": "Mixer",
+      "Name": "混合器",
+      "Mode": "Offset",
+      "In": [
+        7,
+        9
+      ],
+      "Out": [
+        0
+      ],
+      "Drop": 0,
+      "ColdDrop": 0,
+      "Efficiency": 0.75,
+      "Drive": 1,
+      "Vol": 0.82,
+      "Rpm": 2900,
+      "Displacement": 0,
+      "Offset": 5,
+      "Duty": 0,
+      "UA": 1,
+      "External": 12,
+      "Capacity": 2.1,
+      "Effect": 0.55,
+      "Ratio": 0,
+      "Evaporator": false,
+      "EqualPressure": true
+    }
+  ],
+  "Anchors": [
+    {
+      "Kind": "BubbleC",
+      "Stream": 2,
+      "Value": 40
+    },
+    {
+      "Kind": "DewC",
+      "Stream": 6,
+      "Value": 2
+    },
+    {
+      "Kind": "DewC",
+      "Stream": 9,
+      "Value": -20
+    },
+    {
+      "Kind": "Heat",
+      "Stream": 6,
+      "Value": 4
+    },
+    {
+      "Kind": "Heat",
+      "Stream": 9,
+      "Value": 3
+    }
+  ]
+}

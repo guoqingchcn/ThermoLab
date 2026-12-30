@@ -1,0 +1,72 @@
+% Auto-generated academic booktabs tables for LaTeX manuscripts (Elsevier / ASME / Springer)
+% Requires: \usepackage{booktabs, siunitx}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of overall heat transfer rate, static pressure drop, outlet temperature, and total thermal resistance between 2D/3D conjugate FEM and 1D distributed-parameter models.}
+  \label{tab:overall_validation}
+  \small
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Case & Method & $Q$ (W) & $\delta_Q$ (\%) & $\Delta p$ (Pa) & $\delta_{\Delta p}$ (\%) & $T_{\mathrm{out}}$ (K) & $R_{\mathrm{th}}$ (K\,W$^{-1}$) & $\delta_{R}$ (\%) \\
+    \midrule
+    Case1\_ConjugateTube & 2D/3D FEM & $1.1115$ & --- & $3.290$ & --- & $296.357$ & $9.5471$ & --- \\
+    Case1\_ConjugateTube & 1D Baseline & $1.0825$ & $-2.61$ & $3.513$ & $+6.77$ & $296.927$ & $10.3739$ & $+8.66$ \\
+    \addlinespace[3pt]
+    Case1\_Uniform & 2D/3D FEM & $1.1225$ & --- & $3.978$ & --- & $296.124$ & $9.2162$ & --- \\
+    Case1\_Uniform & 1D Baseline & $1.0825$ & $-3.57$ & $3.513$ & $-11.69$ & $296.927$ & $10.3739$ & $+12.56$ \\
+    \addlinespace[3pt]
+    Case2\_SupercriticalCO2 & 2D/3D FEM & $1.9849$ & --- & $65.665$ & --- & $304.482$ & $7.6654$ & --- \\
+    Case2\_SupercriticalCO2 & 1D Baseline & $1.7011$ & $-14.30$ & $50.871$ & $-22.53$ & $308.782$ & $10.9762$ & $+43.19$ \\
+    Case2\_SupercriticalCO2 & 1D Stratified--Buoyancy & $2.0248$ & $+2.01$ & $64.628$ & $-1.58$ & $303.745$ & $7.1774$ & $-6.37$ \\
+    \addlinespace[3pt]
+    Case3\_3DMicrochannel & 2D/3D FEM & $-0.1196$ & --- & $28.572$ & --- & $308.393$ & $119.2911$ & --- \\
+    Case3\_3DMicrochannel & 1D Baseline & $-0.1221$ & $+2.08$ & $28.791$ & $+0.77$ & $308.604$ & $115.7429$ & $-2.97$ \\
+    Case3\_3DMicrochannel & 1D Shah--London & $-0.1205$ & $+0.71$ & $27.978$ & $-2.08$ & $308.464$ & $118.0729$ & $-1.02$ \\
+    \addlinespace[3pt]
+    Case1\_Turbulent & 2D/3D FEM & $19.9398$ & --- & $34.951$ & --- & $301.059$ & $0.7447$ & --- \\
+    Case1\_Turbulent & 1D Baseline & $18.7647$ & $-5.89$ & $34.750$ & $-0.58$ & $302.067$ & $0.8314$ & $+11.64$ \\
+    \addlinespace[3pt]
+    Case6\_TurbulentSupercriticalCO2 & 2D/3D FEM & $67.8614$ & --- & $219.290$ & --- & $311.073$ & $0.2988$ & --- \\
+    Case6\_TurbulentSupercriticalCO2 & 1D Baseline & $64.1490$ & $-5.47$ & $212.548$ & $-3.07$ & $311.675$ & $0.3224$ & $+7.89$ \\
+    Case6\_TurbulentSupercriticalCO2 & 1D Stratified--Buoyancy & $69.1497$ & $+1.90$ & $219.471$ & $+0.08$ & $310.840$ & $0.2909$ & $-2.63$ \\
+    \addlinespace[3pt]
+    Case7\_BuoyancySupercriticalCO2 & 2D/3D FEM & $1.2869$ & --- & $-26.261$ & --- & $319.912$ & $19.9407$ & --- \\
+    Case7\_BuoyancySupercriticalCO2 & 1D Baseline & $0.9701$ & $-24.62$ & $11.650$ & $-144.36$ & $321.533$ & $27.3739$ & $+37.28$ \\
+    Case7\_BuoyancySupercriticalCO2 & 1D Stratified--Buoyancy & $1.2421$ & $-3.48$ & $-35.453$ & $+35.00$ & $320.125$ & $20.7551$ & $+4.08$ \\
+    \addlinespace[3pt]
+    Case7\_ZeroGravity & 2D/3D FEM & $1.2021$ & --- & $11.449$ & --- & $320.321$ & $21.5360$ & --- \\
+    Case7\_ZeroGravity & 1D Baseline & $0.9701$ & $-19.30$ & $11.650$ & $+1.75$ & $321.533$ & $27.3739$ & $+27.11$ \\
+    Case7\_ZeroGravity & 1D Stratified--Buoyancy & $1.2175$ & $+1.28$ & $12.602$ & $+10.07$ & $320.244$ & $21.2284$ & $-1.43$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Grid-independence verification and global mass/energy conservation across standard and refined finite-element meshes.}
+  \label{tab:grid_independence}
+  \small
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Case & Mesh & $N_{\mathrm{elem}}$ & $\varepsilon_{\dot{m}}$ (\%) & $Q_{\mathrm{wall}}$ (W) & $\varepsilon_{E}$ (\%) & $\Delta p$ (Pa) & $\Delta_{\mathrm{grid}} Q$ (\%) & $\Delta_{\mathrm{grid}} \Delta p$ (\%) \\
+    \midrule
+    Case1\_ConjugateTube & Standard & 2316 & $0.0064$ & $1.1115$ & $0.1368$ & $3.290$ & --- & --- \\
+    Case1\_ConjugateTube & Refined & 6200 & $0.0031$ & $1.1115$ & $0.0640$ & $3.290$ & $0.0052$ & $0.0016$ \\
+    Case1\_Uniform & Standard & 6748 & $0.0711$ & $1.1218$ & $0.3946$ & $3.974$ & --- & --- \\
+    Case1\_Uniform & Refined & 16088 & $0.0475$ & $1.1225$ & $0.2247$ & $3.978$ & $0.0669$ & $0.0908$ \\
+    Case2\_SupercriticalCO2 & Standard & 2316 & $0.0250$ & $1.9844$ & $0.1260$ & $65.640$ & --- & --- \\
+    Case2\_SupercriticalCO2 & Refined & 6200 & $0.0136$ & $1.9849$ & $0.0403$ & $65.665$ & $0.0277$ & $0.0369$ \\
+    Case3\_3DMicrochannel & Standard & 1848 & $0.0010$ & $-0.1196$ & $0.1761$ & $28.571$ & --- & --- \\
+    Case3\_3DMicrochannel & Refined & 5390 & $0.0015$ & $-0.1196$ & $0.1643$ & $28.572$ & $0.0008$ & $0.0047$ \\
+    Case1\_Turbulent & Standard & 2100 & $0.0140$ & $19.9576$ & $0.2032$ & $35.021$ & --- & --- \\
+    Case1\_Turbulent & Refined & 5600 & $0.0047$ & $19.9398$ & $0.0673$ & $34.951$ & $0.0891$ & $0.2015$ \\
+    Case6\_TurbulentSupercriticalCO2 & Standard & 2226 & $0.0506$ & $67.8832$ & $0.0544$ & $219.685$ & --- & --- \\
+    Case6\_TurbulentSupercriticalCO2 & Refined & 5478 & $0.0245$ & $67.8614$ & $0.0353$ & $219.290$ & $0.0320$ & $0.1801$ \\
+    Case7\_BuoyancySupercriticalCO2 & Standard & 5634 & $0.0071$ & $1.2870$ & $0.2403$ & $-26.267$ & --- & --- \\
+    Case7\_BuoyancySupercriticalCO2 & Refined & 13680 & $0.0042$ & $1.2869$ & $0.0833$ & $-26.261$ & $0.0070$ & $0.0217$ \\
+    Case7\_ZeroGravity & Standard & 5634 & $0.0015$ & $1.2021$ & $0.0245$ & $11.448$ & --- & --- \\
+    Case7\_ZeroGravity & Refined & 13680 & $0.0009$ & $1.2021$ & $0.0135$ & $11.449$ & $0.0002$ & $0.0114$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,50 @@
+{
+  "case": "Case6_TurbulentSupercriticalCO2_LongStudy",
+  "run_id": "27f3833b4b384f3a983e12b48b6367f0",
+  "modules": [
+    "CFD",
+    "COMSOL"
+  ],
+  "length_m": 0.68,
+  "relative_solver_tolerance": 0.0035,
+  "grids": [
+    {
+      "elements": 2835,
+      "Q_W": 89.43711938356478,
+      "dp_Pa": 343.90301237848905,
+      "outlet_K": 305.3455877789905,
+      "mass_pct": 0.06699500667031177,
+      "peak_mass_pct": 0.8051690943487344,
+      "energy_pct": 0.0550224422009471
+    },
+    {
+      "elements": 7062,
+      "Q_W": 89.43943427296318,
+      "dp_Pa": 343.1429468892035,
+      "outlet_K": 305.3321856050466,
+      "mass_pct": 0.03300103373600205,
+      "peak_mass_pct": 0.41126070949748517,
+      "energy_pct": 0.02262285789288443
+    }
+  ],
+  "delta_pct": [
+    0.0025882200812454847,
+    0.22150112545691325
+  ],
+  "numerical_pass": false,
+  "target_met": true,
+  "sha256": {
+    "logs/Case6_TurbulentSupercriticalCO2_LongStudy.27f3833b4b384f3a983e12b48b6367f0.source": "f590f3c217b64609f0d88d7d6056b9d839b168abd2abd60a17aebb42698f8304",
+    "java/Case6_TurbulentSupercriticalCO2_LongStudy.java": "740d28c61f5b31fccfc801a301e96027fc8e0de8202503f0cc63939d15a7d3d7",
+    "results/extended/Case6_TurbulentSupercriticalCO2_LongStudy.mph": "92c813281c803c1d1502bf3836cde7f3d9abcf305e4c7627643a3ee78fbce598",
+    "results/extended/Case6_TurbulentSupercriticalCO2_LongStudy.csv": "788fa8ee521f14b54540f191df0ee96f838ada39dec76de6ed24a37842512fe8",
+    "results/case6_LongStudy_comsol.csv": "b406ffb5ea323fe6da6f997884ffffa5907f423ca8ade398d944f5df7130f87b",
+    "logs/Case6_TurbulentSupercriticalCO2_LongStudy.trace": "af6122bdaea2a1eeb0f7f6928dfd7b62f2ca3a06d4ad72b051ce8b9e7ac5f30b",
+    "logs/run_Case6_TurbulentSupercriticalCO2_LongStudy.log": "30de7db778e3b0953ee312b0893cf353de39cc98a7f888e9d8e7f2bb5c2ea4a6",
+    "solve.ps1": "76942359843947e47d9d3171d7c79c42e0483807a432788958b19e0dee83eac9",
+    "jobs/Case6_TurbulentSupercriticalCO2_LongStudy.java": "740d28c61f5b31fccfc801a301e96027fc8e0de8202503f0cc63939d15a7d3d7",
+    "props/case9.cfg": "ede198401a79ae61f8642770bc2235108084dc6ba45646cc9a11695d3fef4b26",
+    "props/case9.txt": "0469b589329ac46b3f246b42a2e117aaca97c63e28b2ca1428ae34fce667980d",
+    "audit_extended.py": "e6f2358fd360b34aef941822ea3d51c88a9da88c420a8fafc5a8d7268e59e20f"
+  }
+}

@@ -1,0 +1,2305 @@
+物性查询	Properties
+批量与曲线	Batch Plots
+热力学图	Diagrams
+制冷循环	Cycle
+记录与配方	Library
+高级循环	Adv. Cycles
+部件与寻优	Components
+充注与动态	Dynamics
+自由拓扑	Flowsheet
+系统设置	Settings
+单点查询	Single Point
+饱和泡露点	Saturation
+批量计算与导入	Batch Input
+物性曲线绘制	Property Plots
+多工质对比	Compare Fluids
+历史记录台账	History
+自定义混合工质	Custom Mixture
+状态图  (lg P-h / T-s / h-s)	State diagrams
+相平衡与包络线	Phase Equilibrium
+显示/隐藏侧边栏    Ctrl+Shift+S	Toggle sidebar    Ctrl+Shift+S
+标准	Standard
+高级	Advanced
+使用标准模式，关闭六个高级模块，保留工程数据	Turn off advanced features and retain project data
+开启全部高级模块，可到系统设置单独调整	Enable all six modules. Customize them in Settings.
+系统设置 · 单位制与环境基准	Settings · Units & reference
+本页体检 ▾	Review ▾
+核对当前页面的结果。在此导出本页报告，数据和图像可在页内导出。	Check results or export a full report. Export tables and images on the page.
+高级模式已开启。可在系统设置中单独调整六个模块。	Advanced mode enabled. Manage individual modules in Settings.
+已切换至标准模式，工程中的高级参数保留。	Standard mode enabled. Advanced inputs retained.
+四氟乙烷	Tetrafluoroethane
+对比工质（	Compare (
+对标工质 ·	Reference ·
+编辑配方 ·	Blend ·
+选择混合物	Select mixture
+个组分	components
+·  从混合物复制配方	· Copy a mixture
+选择寻优对标工质，候选组分在左侧勾选	Select a reference fluid. Choose candidate components on the left.
+选择新工质将切换至独立算例，原循环保持不变。	Selecting a fluid switches to an independent case and preserves the cycle.
+查询工质	Query fluid
+在单工质页面收藏当前工质	Select one fluid to add it to favorites
+取消收藏工质	Remove favorite
+收藏当前工质	Add favorite
+工程单位  ·  见参数标注	Eng. units
+工程单位  ·  压力为绝压	Eng. · Abs. P
+设置自动保存	Auto-save on
+配比按所选基准	Selected basis
+物性单位  ·  图中使用绝压	Plots · Absolute P
+物性单位  ·	Units ·
+点击打开系统设置，调整单位制、有效数字与环境基准。物性单位用于物性查询、批量、记录和热力学图。循环、部件和网络按字段标注的工程单位计算。	Open unit and reference settings. Engineering modules use the units shown beside each input.
+该工程包含高级模块数据，已保留。可在系统设置中按需开启对应功能。	Advanced data retained. Enable the corresponding modules in Settings.
+配方	Recipe
+组分	Component
+质量 %	Mass %
+摩尔 %	Mole %
+状态点	States
+当前视图暂无可导出的数据。	No data available for this view.
+项目	Item
+参数	Parameter
+参考态	Reference
+·  核对详情	· Review details
+本页体检	Review
+导出本页完整报告（Excel / PDF）…	Export full report (Excel / PDF)…
+导出本页核对表	Export review as
+已导出	Exported
+功能模块与高级模式	Advanced modules
+启用高级工程仿真模块	Enable all modules
+总开关控制全部六项。单独开启任一项进入高级模式，全部关闭后回到标准模式。	Enable any module for advanced mode. Turn all off for standard mode.
+物性偏导与二元相平衡	Derivatives & VLE
+高级循环与替代对标	Advanced cycles
+部件计算与配方寻优	Components & blends
+充注量与动态仿真	Charge & dynamics
+自由拓扑网络	Flowsheet editor
+代理加速与运行包络	Surrogates & maps
+显示四项高阶偏导，开放二元相图和共沸扫描。	Add four derivatives, binary phase diagrams and azeotrope scans.
+开放 IHX、跨临界、补气循环、㶲分析与 Drop-in。	IHX, transcritical and injection cycles, exergy and drop-in comparisons.
+开放混配寻优、微元换热器、AHRI 540、板换与湿盘管。	Blend optimization, segmented heat exchangers, AHRI 540, plates and wet coils.
+开放空泡模型、复叠、除霜、拉温及定充注量漂移。	Void fraction, cascades, defrost, pull-down and fixed-charge drift.
+在交互画布连接设备与流股，检查约束并求解网络。	Connect equipment and streams, check constraints and solve the network.
+开放 Hermite 代理选项和 25 × 25 二维运行云图。	Enable Hermite interpolation and 25 × 25 operating maps.
+物性单位与环境基准	Units & reference conditions
+工程常用 (默认)	Engineering
+国际单位制 SI	SI
+制冷空调常用	HVAC
+有效数字	Significant digits
+当地大气压 (kPa)	Ambient P (kPa)
+焓熵参考态	Reference state
+大气压用于表压 (g) 换算。切换参考态会清空计算结果。	Ambient P sets gauge pressure. A new reference clears results.
+界面布局与计算引擎	Display & calculation
+舒适宽行距	Comfortable
+紧凑高密度	Compact
+启动页面	Start page
+表格行高	Row height
+主窗口置顶	Always on top
+自动热力体检提示	Automatic cycle checks
+大批量多进程并行计算  (≥ 500 点)	Parallel batches (500+ points)
+自定义 24 项物性显示单位	Custom property units
+物性单位用于查询、批量、记录与热力学图。循环、部件及网络使用各字段标注的工程单位。	These units apply to properties, batches, history and diagrams. Engineering modules show their own units.
+恢复默认设置	Reset defaults
+收起	Hide
+展开	Show
+自定义 24 项物性显示单位明细	custom units (24)
+当地大气压须大于零，已恢复原值。其他设置已保存。	Ambient pressure must be positive. Previous value restored. Other settings saved.
+设置已自动保存。	Settings saved.
+已恢复默认设置。配方、收藏和历史记录均已保留。	Defaults restored. Recipes, favorites and history retained.
+关闭	Off
+饱和物性	Saturation
+批量计算	Batch
+物性曲线	Property plots
+工质对比	Compare fluids
+历史记录	History
+自定义混合物	Custom mixtures
+相平衡分析	Phase equilibrium
+高级循环与替代	Advanced cycles
+配方寻优与部件	Blends & components
+充注、复叠与动态	Charge & dynamics
+设置文件读取失败，已采用默认值。	Could not read settings. Using defaults.
+ThermoLab 0.1.0  ·  现代工作台旗舰版	ThermoLab 0.1.0  ·  Engineering Workbench
+计算信息	Calculation details
+计算库警告	Library warning
+计算库诊断	Library diagnostic
+正在取消计算并回收子进程，随后自动关闭。	Canceling and closing worker processes…
+设置保存失败	Could not save settings
+★ 已收藏	★ Saved
+☆ 收藏	☆ Save
+已选	Selected
+种	fluids
+选项变更自动保存。当地大气压在按回车或离开输入框时生效。	Settings save automatically. Press Enter or leave the field to apply ambient pressure.
+对比工质	Compare
+查询物性	Calculate
+双击恢复工况。范围记录恢复至批量预览，外部导入的数据不写入历史。	Double-click to restore a case. Ranges open in batch preview. Imported data is excluded.
+· 表压	· Gauge
+· 绝压	· Abs.
+输入条件后点击查询	Enter inputs and run the query
+输入已更新。按 Enter 重新计算。	Inputs changed. Press Enter to recalculate.
+按温度或压力查询泡点与露点	Enter saturation temperature or pressure
+请重新查询饱和物性。	Run saturation again.
+复制全部	Copy all
+请先计算。	Calculate first.
+已复制，可直接粘贴到 Excel。	Copied. Paste directly into Excel.
+导出表格	Export
+请先生成数据。	Generate data first.
+Excel 工作簿	Excel workbook
+CSV 文件	CSV file
+已知参数	Input pair
+饱和条件	Input
+给定压力  PQ	Pressure  PQ
+给定温度  TQ	Temperature  TQ
+查询饱和物性	Calculate
+热力学性质	Thermal
+输运性质	Transport
+其他物性	Other
+物性偏导	Derivatives
+选择对比工质	Select fluids
+显示相对差	Relative diff.
+对比	Compare
+范围	Range
+请输入两项有效数字。	Enter two valid numbers.
+单点	Point
+点击查看详情	View details
+点击查看完整计算信息。	Click to view the full calculation details.
+计算失败	Failed
+物性参数	Property
+符号	Symbol
+单位	Unit
+警告信息	Warnings
+冻结	Freezing
+干冰	Dry ice
+临界	Critical
+两相	Two-phase
+气	Gas
+汽	Vapor
+干度按质量计	Mass quality
+选中数值可按 Ctrl+C 复制。表面张力对应饱和界面。“—” 表示无可用值。	Ctrl+C copies selected values. Surface tension applies at saturation. A dash indicates an unavailable value.
+显示实际值	Actual values
+相对	Relative to
+的差异   ·   基准为零时不计算	· No percentage for zero reference
+同一工况    /    蓝色为最小值，橙色为最大值	Same state    /    Blue = minimum, orange = maximum
+相态	Phase
+信息	Notes
+相对差按（当前值 − 基准值）/	Relative difference = (value − reference) /
+基准值	reference
+计算，采用当前显示单位。	in the displayed units.
+。比较绝对值前请核对参考态。	. Check the reference before comparing absolute values.
+请输入饱和条件。	Enter a saturation condition.
+饱和	Saturation
+未取得饱和端点，请检查工质和条件范围。	Saturation endpoints unavailable. Check the fluid and conditions.
+·  物性参数	· Properties
+饱和液体  /  泡点	Liquid / Bubble
+饱和蒸气  /  露点	Vapor / Dew
+端点比焓差	Enthalpy difference
+汽化潜热	Latent heat
+液气密度比	Density ratio L/V
+液气黏度比	Viscosity ratio L/V
+温度滑移	Temp. glide
+泡露点压差	Bubble–dew ΔP
+两端采用同一总体配比，泡点和露点可对应不同的温度或压力。	Both endpoints use the same feed composition. Temperature or pressure may differ.
+两列均由 REFPROP 饱和闪蒸计算，质量干度分别为 0 和 1。	Endpoints at mass quality 0 and 1, calculated by REFPROP.
+查找记录	Search
+清空搜索条件	Clear search
+恢复工况	Restore
+删除选中	Delete
+清空记录	Clear all
+清空所有查询历史？	Clear all history?
+导出历史	Export history
+查询时间	Time
+类型	Type
+工质	Fluid
+组合	Pair
+条件一	Input 1
+条件二	Input 2
+泡点 / 露点	Bubble / Dew
+状态	Status
+可恢复	Ready
+暂无历史记录	No history yet
+完成物性查询或范围批量计算后，工况会自动出现在这里。	Property queries and batch ranges will appear here automatically.
+从外部导入的原始数据不会写入历史。	Imported data is excluded.
+选中记录后可恢复工况，也可以双击记录。	Select a record and click Restore, or double-click the row.
+没有匹配的记录	No matches
+试试工质名称、输入组合或日期。	Try a fluid name, input pair or date.
+点击搜索框右侧的 × 查看全部记录。	Click × to clear the search.
+失败	Failed
+错误	Error
+越界	Out of range
+警	Alert
+复核	Review
+气液	Liquid–vapor
+操作提示	Notice
+TP   温度 + 压力	TP   Temp. + pressure
+TD   温度 + 密度	TD   Temp. + density
+PH   压力 + 比焓	PH   P + enthalpy
+PS   压力 + 比熵	PS   P + entropy
+PQ   压力 + 干度	PQ   P + quality
+TQ   温度 + 干度	TQ   Temp. + quality
+选择要复制的混合工质	Copy a mixture
+工质目录	Fluid library
+全部工质	All fluids
+纯流体	Fluids
+预定义混合物	Predefined blends
+★  我的收藏	★ Favorites
+全部混合物	All mixtures
+支持中文名、英文名、化学式、CAS 号与制冷剂代号。双击行	Search by name, formula, CAS number or refrigerant code. Double-click a row
+可增删工质，首项为对比基准。	to toggle selection. The first fluid is the reference.
+可直接选择。	to select.
+选中	Selected
+收藏	Star
+代号	Code
+中文名称	Chinese name
+化学式 / 组分	Formula / Components
+英文名称	English name
+项	items
+请至少选择一种工质。	Select at least one fluid.
+项    已选	items    Selected
+添加 / 移除	Add / Remove
+收藏 / 取消收藏	Toggle favorite
+清空选择	Clear
+确定选择	Select
+需要有效数字。	Enter a valid number.
+温度	Temperature
+压力	Pressure
+密度	Density
+比焓	Enthalpy
+比熵	Entropy
+比内能	Internal energy
+定压比热容	Heat capacity Cp
+定容比热容	Heat capacity Cv
+声速	Speed of sound
+动力黏度	Viscosity
+运动黏度	Kinematic viscosity
+导热系数	Thermal conductivity
+普朗特数	Prandtl number
+质量干度	Mass quality
+摩尔质量	Molar mass
+比容	Specific volume
+比热容比	Cp/Cv
+热扩散率	Thermal diffusivity
+压缩因子	Compressibility factor
+表面张力	Surface tension
+显示/隐藏侧边栏	Toggle sidebar
+核对提示	Diagnostics
+全部提示	Details
+核对提示  ·	Check ·
+项标红	alerts
+待核对	Pending
+热力校核通过	Passed
+搜索 GWP<150 或 GWP<750	Filter by GWP<150 or GWP<750
+混合制冷剂	Blend
+混合物	Mixture
+水蒸气	Water vapor
+蒸汽	Steam
+空气	Air
+二氧化碳	Carbon dioxide
+氨气	Ammonia
+氮气	Nitrogen
+氧气	Oxygen
+氢气	Hydrogen
+酒精	Ethanol
+输入	Input
+大气压	Atmospheric P
+输入无效	Invalid input
+步长不能为零，方向须与起止值一致。	Step must be nonzero and point toward the end value.
+单次范围请控制在 10 万行以内。	Limit each range to 100,000 rows.
+请增大步长，单次范围最多生成 10 万行。	Increase the step to stay below 100,000 rows.
+范围生成	Range
+导入 Excel	Import
+粘贴数据	Paste
+多工质	Multi
+选择工质	Fluids
+开始计算	Run
+输出列	Columns
+绘制曲线	Plot
+● 失败	● Failed
+● 警告	● Alerts
+红色行表示计算失败。	Red rows failed.
+黄色行表示计算结果含警告。	Yellow rows have warnings.
+对比工质  (	Compare (
+没有可计算的数据行。	No rows to calculate.
+一次最多计算 20 万个状态点，请分批运行。	Split batches larger than 200,000 states.
+取消计算	Cancel
+正在计算  0 /	Running  0 /
+正在计算	Running
+已取消计算，保留原有数据。	Canceled. Previous data retained.
+正在停止…	Stopping…
+种工质	fluids
+行	rows
+已载入输入数据，点击“开始计算”。更改输出单位不会改变已导入的工况。	Inputs loaded. Click Run. Output units do not change imported states.
+已完成	Done
+个状态点    ·    成功	states    ·    OK
+警告	Warnings
+·    原始输入列随结果一并导出。	· Input columns included in export.
+待计算   ·	Ready   ·
+行输入	input rows
+已载入	Loaded
+。核对左侧工况与输入单位，可通过「输出列」选择所需物性。	. Check inputs and units on the left. Select properties in Columns.
+计算完成后，结果表将在此展开。	Results will appear here.
+点击左上角「开始计算」或按 Enter。完成后可绘制曲线或导出表格。	Click Run or press Enter. Then plot or export the results.
+生成工况范围	Generate a range
+输入组合	Input pair
+固定某个参数时，将其起点和终点设为相同值。	Use equal start and end values to hold a parameter constant.
+起点	Start
+终点	End
+步长	Step
+两项都变化时，生成所有组合。递减请使用负步长，最多生成 10 万行。	Vary both to generate all pairs. Use a negative step to descend. Limit 100,000 rows.
+绘制连续曲线时，建议固定一项，例如等压改变温度。	For a continuous plot, hold one variable constant, e.g. pressure.
+生成并预览	Preview
+选择批量输出列	Output properties
+全选	Select all
+清空	Clear
+确定	OK
+请至少选择一列。	Select at least one column.
+工作簿或数据表	Workbook or table
+文本表格	Delimited text
+请选择两个不同的输入列。	Choose two different input columns.
+输入列超出数据范围。	Column index out of range.
+列	Column
+导入数据与列映射	Import and map columns
+工作表	Sheet
+剪贴板	Clipboard
+工作簿中没有可用的工作表。	No worksheets found.
+首行为标题	Header row
+共	Total
+行，预览前 25 行。请核对输入列和单位。公式使用已保存的计算值，原始列按值保留。	rows. Preview shows up to 25 rows. Check units and columns. Formulas use cached values.
+请提供至少两列数据。	Provide at least two columns.
+确认导入	Import
+请先选择有数据的工作表。	Choose a nonempty worksheet.
+横轴	X
+左轴	Y1
+右轴	Y2
+样式	Style
+复位	Reset
+滚轮缩放，拖动平移，双击复位，悬停读数。	Scroll to zoom, drag to pan, double-click to reset, hover for values.
+查看数据	Data
+导出绘图数据	Export data
+保存图像	Save image
+当前没有可绘制的数据。	No data to plot.
+高分辨率 PNG	High-resolution PNG
+矢量 SVG	SVG vector
+PDF 文档	PDF document
+图像已保存	Image saved
+曲线样式	Plot style
+颜色	Color
+线型	Line
+左实线 / 右虚线	Solid / dashed
+实线	Solid
+虚线	Dashed
+点划线	Dash-dot
+字号	Font
+显示数据点	Markers
+加粗曲线	Bold lines
+应用	Apply
+当前坐标轴没有可用数据，请更换物性参数或查看计算信息。	No data for these axes. Choose other properties or check calculation details.
+生成范围或导入数据后，点击「开始计算」绘制曲线	Generate or import data, then click Run to plot
+摩尔分数 · 每格 10%	Mole fraction · 10% per step
+保存的配方	Recipes
+加载	Load
+删除	Delete
+从混合物复制	Copy blend
+清空编辑区	Clear
+清空组分搜索	Clear search
+搜索中文名、代号或化学式	Name, code or formula
+搜索纯流体	Search fluids
+沸点为 101.325 kPa 下的正常沸点，仅显示目录中有记录的数值。	Normal boiling point at 101.325 kPa, where available.
+添加所选组分   →	Add component →
+沸点	BP
+配方名称	Name
+输入基准	Basis
+质量百分比	Mass %
+摩尔百分比	Mole %
+移除选中	Remove
+组分名称	Component
+输入比例 (%)	Input (%)
+质量 (%)	Mass (%)
+摩尔 (%)	Mole (%)
+归一至 100%	Normalize
+输入百分数或比例，保存时自动归一。修改已存配方时，请换用新名称以保留历史。	Enter percentages or ratios. Saving normalizes the blend. Use a new name to retain history.
+保存并使用	Save & use
+换算并校验	Validate
+导出配方	Export
+质量百分比 (%)	Mass (%)
+摩尔百分比 (%)	Mole (%)
+模型信息	Model
+配方-01	Blend-01
+-副本	-copy
+最多可选 20 种组分。	Select up to 20 components.
+该组分已在列表中。	Already in the blend.
+双击左侧组分添加，在浅黄色列中填写配比。可切换基准对照质量与摩尔组成。	Double-click a fluid and enter its share in the yellow column. Change basis to compare mass and mole fractions.
+个组分     合计	components    Total
+未找到纯流体	Pure fluid missing
+比例	Ratio
+各组分比例须大于 0。未参与的组分请移除。	All ratios must be positive. Remove unused components.
+已完成配比换算，初始化时未收到模型警告。	Converted successfully. No initialization warnings.
+模型警告，点击查看完整信息。	Model warning. Click for details.
+已按输入比例换算组成。	Composition converted.
+名称请用中英文或数字开头，可包含空格、点、短横线及下划线。	Start with a letter or number. Spaces, periods, hyphens and underscores are allowed.
+已有同名工质。请换一个配方名称。	Name already exists. Choose another.
+尚无自定义配方。	No custom recipes.
+删除配方 “	Delete recipe “
+” 及其关联的历史、收藏和标记点？	” and its history, favorites and markers?
+删除配方	Delete recipe
+已删除所选配方。	Recipe deleted.
+工程格式或版本无效。	Invalid project format or version.
+参考态或高级循环构型无效。	Invalid reference or advanced cycle.
+混合物名称重复或为空。	Empty or duplicate blend name.
+工程包含未知组分。	Unknown project component.
+工质或标记点不可用。	Unavailable fluid or marker.
+网络类型无效。	Invalid network type.
+未知工质	Unknown fluid
+数据行	Data row
+输出格式应为 .json、.csv 或 .xlsx。	Expected .json, .csv or .xlsx.
+用法  /cli point	Usage /cli point
+network --参数 值	network --parameter value
+未知参数	Unknown parameter
+缺少 --	Missing --
+网络报告需要 .xlsx 文件。	Network report requires .xlsx.
+缺少拓扑网络。	Network missing.
+循环报告需要 .xlsx 文件。	Cycle report requires .xlsx.
+循环参数为空。	Cycle inputs missing.
+未知循环工质。	Unknown cycle fluid.
+需要 PDF 文件名。	Specify a PDF file.
+列表长度不一致。	List lengths differ.
+输入文件至少需要两列。	Input requires two columns.
+输入没有数据行。	No input rows.
+工程包含当前网络	Include network
+尚未创建网络	No network yet
+工程包含当前网络（参考态不同）	Include network (different reference)
+保存工程…	Save project…
+打开工程…	Open project…
+工程 ▾	Project ▾
+ThermoLab 工程	ThermoLab project
+尚未保存。请先切回网络参考态	Not saved. Restore the network reference
+，或在工程菜单取消包含当前网络。	or exclude the network in Project.
+已保存工程	Project saved
+已打开工程	Project opened
+单点闪蒸   /   相态物性	Flash / Properties
+液相质量占比	Liquid mass
+气相质量占比	Vapor mass
+绝压	Abs. P
+绝对压力	Absolute pressure
+坐标与等值线	Axes & isolines
+lg P–h   对数压焓图	lg P–h   Log pressure
+P–h   线性压焓图	P–h   Linear pressure
+T–s   温熵图	T–s   Temperature
+h–s   莫里尔焓熵图	h–s   Mollier
+等干度	Quality
+等温线	Isotherms
+等熵线	Isentropes
+参数设置	Options
+重新计算	Refresh
+更改等值线后自动更新。	Isolines update automatically.
+右键取点，滚轮缩放，双击复位。	Right-click to add a point. Scroll to zoom. Double-click to reset.
+十字准星	Crosshair
+闭合路径	Close path
+状态点与连线	Points & paths
+点击「重新计算」更新饱和边界与等值线	Refresh to update saturation boundaries and isolines
+导出数据	Export
+等压线	Isobars
+等焓线	Isenthalps
+暂无曲线可保存。	No curves to save.
+高清 PNG	HD PNG
+已保存图表	Diagram saved
+等待计算  ·	Ready  ·
+闪蒸后查看相态物性、各组分分配及衡算结果。	Flash to inspect phase properties, partitioning and balances.
+闪蒸后查看相态、热力学物性与两相质量占比。	Flash to inspect properties and liquid/vapor mass shares.
+计算完成后可在相图与数据表之间切换。	Switch between chart and table after calculation.
+在左侧设置条件，点击「计算」。	Set conditions on the left and click Run.
+查看曲线	Plot
+保存后的配方出现在工质目录的「自定义混合物」中。组分比例会自动归一。	Saved recipes appear under Custom mixtures. Fractions are normalized automatically.
+/    正在计算相平衡…	/ Computing equilibrium…
+计算中…	Running…
+已取消，可调整参数后重新计算。	Canceled. Adjust inputs and run again.
+已取消。	Canceled.
+计算失败，请检查工质和输入范围。点击底部提示查看详情。	Calculation failed. Check the fluid and range. Click the status for details.
+/    正在求解饱和边界…	/ Solving saturation boundaries…
+热力学图参数	Diagram options
+最低温度 (	Min. T (
+每条边界采样数	Points per branch
+留空使用自动范围。每组可输入 1 至 12 个数值，用空格或逗号分隔。	Leave blank for auto range. Enter 1–12 values separated by spaces or commas.
+等	Iso-
+图中压力统一使用绝压。等干度线的数值严格位于饱和液体与饱和蒸气之间。	Pressure is absolute. Quality lines lie between saturated liquid and vapor.
+等温与等熵用于压焓图，等压与等焓用于温熵图。	P–h uses constant T and s. T–s uses constant P and h.
+恢复自动	Reset
+应用并绘图	Apply & plot
+最低温度	Minimum temperature
+最低温度须高于绝对零度。	Temperature must exceed absolute zero.
+等值线	Isolines
+请检查	Check
+的数值范围或数量。	range or count.
+泡点线	Bubble line
+饱和液线	Sat. liquid
+露点线	Dew line
+饱和汽线	Sat. vapor
+估算临界点	Est. critical
+临界点	Critical
+跳过	Skipped
+个无效点，收到	invalid points, received
+条警告。点击查看计算信息。	warnings. Click for details.
+·   对数刻度	· Log scale
+·     起点	· Start
+线族 / 标记	Family / marker
+未收敛或超出绘图范围，曲线断开	Gap due to nonconvergence or out-of-range point
+估算 C	Est. C
+状态路径	State path
+右键图内可按坐标取点。Shift / Ctrl + 滚轮分别缩放横轴 / 纵轴，双击复位。	Right-click to add a point. Shift/Ctrl + wheel zooms X/Y. Double-click to reset.
+请填写状态点名称。	Enter a point name.
+焓熵取点反算未收敛。	h–s flash did not converge.
+该位置反算不可靠，请在状态点窗口用其他输入组合添加。	Unreliable inverse solution. Use another input pair in Points.
+添加到当前路径？	Add to current path?
+取点	Pick
+取点失败	Pick failed
+·    状态点与路径	· Points & paths
+名称	Name
+TS   温度 + 比熵	TS   Temp. + entropy
+HS   比焓 + 比熵	HS   h + entropy
+无效	Invalid
+添加状态点	Add point
+双击行回填输入框。箭头按列表次序连接，未模拟中间热力过程。	Double-click to edit. Arrows follow list order without simulating intermediate states.
+更新选中	Update
+移除	Remove
+上移	Up
+下移	Down
+应用路径	Apply
+分析条件	Conditions
+单点闪蒸   /   两相组成	Flash / Composition
+P–T   气液相包络线	P–T   Phase envelope
+T–x–y   恒压二元平衡	T–x–y   Fixed P
+P–x–y   恒温二元平衡	P–x–y   Fixed T
+配比扫描   /   定温定压	Scan at fixed T, P
+摩尔分数	Mole fraction
+质量分数	Mass fraction
+采样数	Samples
+切换到 x–y 图	Show x–y
+计算	Run
+选择分析方式和条件后，点击「计算」	Set conditions and click Run
+复制表格	Copy
+相平衡数据已复制。	Equilibrium copied.
+相平衡	Equilibrium
+纯工质闪蒸，干度按质量计。	Pure fluid. Quality is by mass.
+干度按质量计。组成基准可切换，K 值始终按摩尔分数计算。	Quality is by mass. K always uses mole fractions.
+采用固定总体配比计算气液边界。横轴为温度，纵轴为绝对压力。	Fixed composition. X = temperature, Y = absolute pressure.
+请选择二元混合物。横坐标使用配方中的第一组分，端点取纯工质。	Choose a binary blend. X represents the first component with pure endpoints.
+第一组分及第二组分	Components 1 and 2
+输入工况，查看各组分在气液两相中的分配与衡算结果。	Set inputs for phase partitioning and balances.
+纯工质闪蒸    /	Pure fluid /
+点击计算生成气液相包络线。	Run to draw the phase envelope.
+输入一	Input 1
+输入二	Input 2
+该状态点无法求解	Cannot solve this state
+二元分析需要恰好两个组分，请选 R410A 或创建二元配方。	Binary analysis needs two components. Choose R410A or create a blend.
+当前工质含	Fluid has
+个组分。	components.
+绝对温度和绝对压力须大于零。	Absolute T and P must be positive.
+/  物性	/ Properties
+总体	Bulk
+液相	Liquid
+气相	Vapor
+有计算警告，点击查看详情。	Warnings. Click for details.
+纯工质物性，干度按质量计。	Pure fluid. Mass quality.
+/  组分	/ Components
+总体 z	Feed z
+液相 x	Liquid x
+气相 y	Vapor y
+单位 / 基准	Unit / basis
+摩尔气相分率	Molar vapor fraction
+最大摩尔衡算偏差	Max. mole balance error
+当前为单相状态，未列出不存在的另一相。	Single phase. The absent phase is omitted.
+液相和气相处于同一温度、压力。K = yᵢ / xᵢ 始终采用摩尔分数。	Both phases share T and P. K = yᵢ / xᵢ uses mole fractions.
+/     P–T   气液相包络线	/ P–T envelope
+边界	Boundary
+气液饱和线	Saturation
+未收敛	Unconverged
+最高凝结温度	Cricondentherm
+最高凝结压力	Cricondenbar
+纯流体的泡点和露点在 P–T 图上重合。	Pure-fluid bubble and dew points coincide on P–T.
+气液边界按固定总体配比求解。可滚轮放大临界区，双击复位。	Fixed composition. Zoom near the critical point. Double-click to reset.
+(投料 z)	(feed z)
+(液相输入 x)	(liquid x)
+平衡组成	Equilibrium composition
+泡点  x	Bubble x
+露点  y	Dew y
+·     有效	· Valid
+横坐标为投料中第一组分占比。缺失或不适用的值按断点处理。	X is the first feed fraction. Gaps indicate missing values.
+每次给定液相组成 x，求同一平衡状态的气相组成 y。端点使用纯流体。	Each liquid x gives vapor y at equilibrium. Endpoints are pure fluids.
+存在警告或失败点，点击查看详情。	Warnings or failed points. Click for details.
+此条件下所选物性没有可用值，请换一个参数。	No values available. Choose another property.
+分数范围为 0 至 1。切换数据表可查看配对的平衡点。	Fractions range from 0 to 1. See table for paired points.
+蒸发露点 (°C)	Evap. dew (°C)
+冷凝泡点 (°C)	Cond. bubble (°C)
+禁区	Excluded
+网格或边界不匹配。	Grid or bounds mismatch.
+没有有效网格数据。	No valid grid.
+无云图。	No map.
+制冷 COP	Cooling COP
+制冷量 (kW)	Cooling (kW)
+排气温度 (°C)	Discharge (°C)
+压力比	P ratio
+开度标定仅适用于固定工况，请切换负荷模式。	Valve calibration requires fixed conditions. Change load mode.
+蒸发露点 °C	Evap. dew °C
+冷凝泡点 °C	Cond. BP °C
+制冷量 kW	Cooling kW
+排气温度 °C	Discharge °C
+判定	Check
+温差交叉	Temp. cross
+排气超温	Hot discharge
+可行	Feasible
+所有工况求解失败。	All cases failed.
+正在扫描 25 × 25 个温度工况…	Scanning 25 × 25 states…
+请先计算基准循环，选择二维运行包络以扫描。	Solve the base cycle and select the operating map.
+扫描完成。移动鼠标可查看温度与当前指标，导出表格可查看各点判定。	Scan complete. Hover for values. Export the table for point checks.
+代理表预览    ·    25 × 25 温度工况    ·    斜线区为夹点不可行、排气超过 120 °C 或求解失败。	25 × 25 surrogate map · Hatching marks pinch violations, discharge above 120 °C or solver failure.
+压缩机吸气	Suction
+压缩机排气	Discharge
+冷凝器出口	Cond. outlet
+膨胀阀出口	Valve outlet
+性能摘要	Performance
+R134A  ·  标准示例	R134A · Example
+上次工况	Previous
+当前工质	Use fluid
+关键状态点	State points
+单级循环	One stage
+单级内回热 IHX  ›	Internal HX ›
+切换构型，使用高级循环页独立的工质和参数。需要时自动开启高级循环模块。	Use independent inputs in Advanced Cycles. Enables the module if needed.
+制热量 kW	Heating kW
+质量流量 kg/s	Flow kg/s
+排量 cm³/rev	Vol. cm³/rev
+电功率 kW	Power kW
+阀门开度 %	Opening %
+负荷基准	Load basis
+吸气过热 K	Superheat K
+液体过冷 K	Subcool K
+等熵效率 %	Isentr. eff. %
+驱动效率 %	Drive eff. %
+设定值	Setpoint
+部件参数及外侧条件	Components & boundaries
+求解循环	Solve cycle
+制热 COP	Heating COP
+超出有效范围	Out of range
+蒸发侧设定须低于冷凝侧，请核对温度或绝压。	Evaporation must be below condensation. Check temperature or absolute P.
+输入参数后求解循环，核对能量残差与逆流夹点。	Solve to check energy and counterflow pinch.
+自动体检已关闭，点击「本页体检」手动核对。	Auto checks off. Use Review for a manual check.
+能量残差	Energy error
+逆流夹点    蒸发	Pinch   Evap.
+K    /    冷凝	K / Cond.
+·  温差交叉或零夹点	· Zero or negative pinch
+°C    /    提示线	°C / Limit
+阀后三相点温度裕量	Valve triple-point margin
+安全类别	Safety class
+·  需用充注量模块核对房间面积与实际充注量。	· Check area and charge in Dynamics.
+超出	Exceeded
+A3  超过	A3 exceeds
+自由度完备	Fully specified
+独立网络  ·	Network  ·
+核对提示  ·  请先计算当前工况	Run the current case to check
+kW  ·  㶲残差	kW · Exergy error
+最大归一残差	Max. normalized error
+夹点通过	Pinch OK
+夹点交叉	Pinch violated
+筛选后可恢复记录	restorable cases
+个状态点  ·  失败	states · Failed
+·  提示	· Notes
+蒸发绝压 kPa	Evap. kPa
+冷凝绝压 kPa	Cond. kPa
+循环流程图	Schematic
+部件性能	Components
+lg P–h  压焓图	lg P–h
+T–s  温熵图	T–s
+蒸发器温度分布	Evap. profile
+冷凝器温度分布	Cond. profile
+过程采样数据	Process data
+变工况曲线	Sweep curves
+变工况数据	Sweep data
+二维运行包络云图	Operating map
+阀门标定	Valve fit
+变工况扫描	Sweep
+没有可用曲线，请查看数据中的原因。	No curves. Check the data.
+代入选中工况	Apply row
+复制数据	Copy
+请先计算循环。	Solve the cycle first.
+请先扫描。	Run a sweep first.
+表格已复制。	Table copied.
+过热度	Superheat
+过冷度	Subcooling
+等熵效率	Isentropic eff.
+驱动效率	Drive eff.
+正在求解四个部件和换热分段…	Solving components and heat exchanger segments…
+压缩机与辅机	Compressor & auxiliaries
+逆流换热器	Counterflow HX
+容积效率 (%)	Volumetric eff. (%)
+转速 (rpm)	Speed (rpm)
+辅机总电功率 (kW)	Aux. power (kW)
+蒸发器压降 (kPa)	Evap. ΔP (kPa)
+冷凝器压降 (kPa)	Cond. ΔP (kPa)
+蒸发外侧入口 (°C)	Evap. inlet (°C)
+冷凝外侧入口 (°C)	Cond. inlet (°C)
+蒸发热容流率 (kW/K)	Evap. C (kW/K)
+冷凝热容流率 (kW/K)	Cond. C (kW/K)
+蒸发 UA (kW/K)	Evap. UA (kW/K)
+冷凝 UA (kW/K)	Cond. UA (kW/K)
+UA 迭代启用 Hermite 代理	Hermite surrogate for UA
+膨胀阀按等焓节流计算，压降由两端压力决定。压缩机驱动损失排向环境。	The valve is isenthalpic. Drive losses go to ambient.
+热容流率为外侧质量流量 × 比热。指定温度或绝压时反算所需 UA。	C = external mass flow × specific heat. Fixed T or P determines required UA.
+匹配 UA 时，请输入蒸发露点、冷凝泡点的初值，并设置两侧 UA。	For UA matching, enter initial dew and bubble temperatures and both UA values.
+应用参数	Apply
+请检查效率、转速、压降、温度及换热参数。	Check efficiencies, speed, pressure drops, temperatures and HX inputs.
+请先计算循环，再提供相同工况的阀门流量标定数据。	Solve first and supply calibration data at the same conditions.
+膨胀阀   /   同工况开度估算	Valve opening at fixed conditions
+阀前	Upstream
+kPa    阀后	kPa    Downstream
+kPa    进液	kPa    Inlet
+请粘贴以上工况的实测数据，每行两列，开度 (%) 和质量流量 (kg/h)。	Paste opening (%) and mass flow (kg/h) in two columns.
+允许空格、逗号或制表符分隔。按流量线性插值，超出标定范围不外推。	Separate with spaces, commas or tabs. Linear interpolation only within the measured range.
+目标流量	Target flow
+标定后可由流量估算开度，也可按开度计算流量。	Calibration allows flow or opening to be estimated.
+移除标定	Clear
+应用标定	Apply
+请先计算基准循环。	Solve the base cycle first.
+扫描变量	Variable
+起始值	Start
+终止值	End
+采样点数	Points
+保留其他输入及负荷模式。温差交叉与失败点在曲线上断开。	Other inputs stay fixed. Temperature crosses and failures break the curve.
+可在「变工况数据」中选中任意成功行，代入并重新求解。	Select a valid row in Sweep data to apply the case and solve.
+开始扫描	Run sweep
+起止值应不同。	Start and end must differ.
+正在扫描…	Scanning…
+暂无图表。	No chart.
+_循环图	_cycle
+PNG 图像	PNG image
+_流程图	_schematic
+死态物性不可用	Dead state unavailable
+按字段标注的单位输入，压力为绝压。	Use the indicated units and absolute pressures.
+点击「示例」加载 R134A 默认参数。顶部单独选择循环工质，「当前工质」沿用查询页工质。	Load R134A or select a cycle fluid above. Use fluid imports the query selection.
+温差交叉，负荷不可实现	Temperature cross, load infeasible
+UA 匹配	UA match
+次	times
+蒸发	Evap.
+°C    冷凝	°C   Cond.
+°C    制热	°C   Heating
+kW    能量残差	kW   Energy error
+请点击右上角「变工况扫描」。	Click Sweep to start.
+基准值见性能摘要    ·    可行	Base in summary · Feasible
+·    温差交叉	· Cross
+·    失败	· Failed
+变工况数据可查看每点的结果和异常原因。曲线仅连接换热温差为正的连续点。	Sweep data lists results and errors. Only positive temperature differences are connected.
+压缩路径采用等熵效率近似，节流按等焓平衡态采样。滚轮缩放，双击复位。	Compression uses isentropic efficiency. Throttling is isenthalpic. Scroll to zoom, double-click to reset.
+单级稳态循环   ·   压力均为绝压，COP 按含辅机的总电功率计算。	Steady single stage · Absolute P · COP includes auxiliaries.
+收到	Received
+条提示，点击查看详情。	notes. Click for details.
+设置右侧工况，点击「求解循环」	Set conditions and click Solve cycle
+kW 电功率	kW input
+kW 放热	kW out
+估算开度	Opening
+压降	ΔP
+kW 吸热	kW in
+流量	Flow
+压比	P ratio
+排气	Disch.
+最小温差    蒸发	Min. ΔT   Evap.
+K    冷凝	K   Cond.
+外侧温差交叉   ·   请检查换热条件	Temperature cross · Check conditions
+④ 入口    ·    蒸发露点	④ Inlet · Dew
+°C    ·    ① 吸气过热	°C · ① Superheat
+温度 T	Temp. T
+°C       压力 P	°C   Pressure P
+比焓 h	Enthalpy h
+比熵 s	Entropy s
+密度 ρ	Density ρ
+kg/m³       干度 Q	kg/m³   Quality Q
+质量流量 ṁ	Flow ṁ
+比物理㶲 e	Exergy e
+电功率	Power
+kW       换热	kW   Heat
+进出口压降	ΔP
+气 / 两相 / 液	Vap. / 2φ / Liq.
+夹点	Pinch
+外侧	External
+熵产率	Entropy gen.
+W/K       㶲损	W/K   Exergy loss
+右键添加边界约束或断开流股	Right-click to constrain or disconnect
+入口	In
+·  出口	· Out
+拖动设备移动 · 双击编辑参数	Drag to move · Double-click to edit
+拖入设备，或选中上方图元后点击此处	Drop equipment or select a tool and click here
+入 ·	In ·
+出	Out
+A   单级内回热  IHX	A   Internal HX
+B   跨临界气冷	B   Transcritical
+C   闪蒸补气  EVI	C   Flash EVI
+D   经济器补气  EVI	D   Economizer
+示例	Demo
+外侧与机组设置	Unit settings
+标准单级	Single stage
+自动寻优	Optimize
+状态点与比㶲	State exergy
+性能与衡算	Balances
+部件㶲损表	Exergy losses
+㶲损占比图	Exergy shares
+lg P–h 图	lg P–h
+T–s 图	T–s
+压力寻优曲线	Pressure search
+气冷 / 冷凝剖面	Hot side profile
+Drop-in 替代对标	Drop-in
+替代对标	Drop-in
+候选工质	Candidates
+固定排量	Fixed volume
+固定制冷量	Fixed capacity
+固定 UA	Fixed UA
+相对差 %	Diff. %
+导出图像	Export image
+气冷出口 °C	Gas cooler °C
+回热前过热 K	Pre-IHX SH K
+排气绝压 kPa	High P kPa
+回热效能 ε	IHX eff. ε
+高侧热容流率 kW/K	Hot C kW/K
+中压系数	P factor
+排气压力寻优	Optimize high P
+中间压力寻优	Optimize mid P
+机组、环境与逆流二次侧	Unit & secondary streams
+容积效率 %	Vol. eff. %
+转速 rpm	Speed rpm
+排气警戒 °C	Disch. limit °C
+经济器冷端差 K	Econ. ΔT K
+补气过热度 K	Injection SH K
+蒸发侧入口 °C	Cold inlet °C
+高压侧入口 °C	Hot inlet °C
+蒸发侧热容流率 kW/K	Cold C kW/K
+死态温度 °C	Ambient °C
+死态绝压 kPa	Ambient kPa
+蒸发压降 kPa	Evap. ΔP kPa
+高侧压降 kPa	Hot ΔP kPa
+辅机电功率 kW	Aux. kW
+中压系数乘以两端绝压的几何平均值。两级采用相同等熵效率。	Mid P = factor × geometric mean of end pressures. Both stages use the same isentropic efficiency.
+固定 UA 以基准工质的两器计算值为目标。换热器按逆流、外侧定热容流率建模。	Fixed UA targets reference values. Counterflow model with constant external heat capacity rates.
+应用设置	Apply
+请先生成曲线。	Generate a curve first.
+SVG 矢量图	SVG vector
+PDF 文件	PDF file
+运行替代对标	Run comparison
+点击右上角求解循环	Click Solve cycle
+制热 kW	Heating kW
+总电功 kW	Power kW
+排气 °C	Disch. °C
+返回循环求解	Back to cycle
+蒸发器 → 回热器低压侧 → 压缩机 → 冷凝器 → 回热器高压侧 → 膨胀阀	Evaporator → IHX low → Compressor → Condenser → IHX high → Valve
+压缩机 → 气体冷却器 → 膨胀阀 → 蒸发器	Compressor → Gas cooler → Valve → Evaporator
+低压级压缩 → 闪蒸补气混合 → 高压级压缩 → 冷凝 → 两级节流 → 蒸发	Low stage → Flash injection → High stage → Condenser → Valves → Evaporator
+低压级压缩 → 经济器补气混合 → 高压级压缩 → 冷凝 → 经济器过冷 → 节流与蒸发	Low stage → Economizer injection → High stage → Condenser → Subcooler → Expansion
+蒸发器出口过热量在回热前取值，压缩机吸气温度由回热过程确定。	Superheat is set before the IHX. Heat recovery sets suction temperature.
+可用「示例」载入对应工质与参数。	Load example inputs for this configuration.
+·    待求解	· Pending
+基准工质与候选工质按相同约束计算。	Reference and candidates use identical constraints.
+选择固定排量或固定制冷量，再核对候选工质。	Select fixed displacement or capacity and verify candidates.
+主流程    /	Flow path /
+回热器连接吸气侧和液管侧，回热效能决定两侧的焓变。	The IHX couples suction and liquid lines. Effectiveness sets both enthalpy changes.
+通过高压侧放热与膨胀过程评估跨临界性能。	Evaluate transcritical operation using high-side rejection and expansion.
+闪蒸罐分离出的蒸气进入中间补气口。	Flash tank vapor enters the intermediate injection port.
+经济器支路蒸发补气，主路液体进一步过冷。	The economizer branch evaporates to subcool the main flow.
+求解后可查看状态点、性能衡算、部件㶲损和热力学图。	Inspect states, balances, exergy losses and diagrams after solving.
+选择候选工质后点击「运行替代对标」。	Select candidates and click Run comparison.
+确认上方输入，点击「求解循环」。	Check inputs and click Solve cycle.
+基准	Reference
+候选	Candidate
+参数单位见各字段，压力为绝压。可在「外侧与机组设置」中调整效率与死态。	Pressure is absolute. Adjust efficiency and ambient conditions in Unit settings.
+排气警戒	Discharge limit
+°C    失败	°C   Failed
+项。相对差以基准值的绝对值为分母，零基准留空。	cases. Relative differences use the absolute reference value and skip zero.
+中间压力	Mid pressure
+kPa    补气占比	kPa    Injection
+气冷	Gas cooler
+冷凝	Cond.
+kPa    最小温差	kPa    Min. ΔT
+温度 °C	Temp. °C
+绝压 kPa	Abs. P kPa
+比㶲 kJ/kg	Exergy kJ/kg
+密度 kg/m³	Density kg/m³
+二次侧冷热㶲增量均计入收益。部件效率按 1 − 㶲损 / 供给㶲，电机散热至环境。	Both secondary exergy gains count as products. Efficiency = 1 − loss/input. Motor heat goes to ambient.
+横轴为绝压，寻优目标为制冷量 / 总电功率。滚轮缩放，双击复位。	Absolute pressure vs. cooling per electric input. Scroll to zoom, double-click to reset.
+横轴按制冷剂累计放热量归一化，外侧逆向流动。	Normalized cumulative rejection. External flow runs in reverse.
+状态采用	Reference
+焓熵参考态。图内滚轮缩放，双击复位。	for h and s. Scroll to zoom, double-click to reset.
+指标	Metric
+计算值	Value
+制冷量	Cooling
+制热量	Heating
+轴功率	Shaft power
+总电功率	Total power
+蒸发压降	Evap. ΔP
+高侧压降	High-side ΔP
+辅机功率	Auxiliary power
+质量残差	Mass error
+闪蒸组分最大残差	Max. flash composition error
+蒸发流量	Evap. flow
+补气流量	Injection flow
+高压流量	High-side flow
+压缩机每转排量	Displacement
+容积制冷量	Volumetric capacity
+蒸发绝压	Evaporating P
+中间绝压	Intermediate P
+高侧绝压	High-side P
+总压比	Total P ratio
+蒸发夹点	Evap. pinch
+高侧夹点	High-side pinch
+高侧夹点位置	Pinch location
+赝临界温度	Pseudocritical T
+峰值 Cp	Peak Cp
+内部换热夹点	Internal pinch
+回热极限焓差	IHX limiting Δh
+回热功率	IHX duty
+蒸发 UA	Evap. UA
+高侧 UA	High-side UA
+冷侧二次流体出口	Cold secondary outlet
+热侧二次流体出口	Hot secondary outlet
+死态比焓	Ambient enthalpy
+死态比熵	Ambient entropy
+冷侧㶲增量	Cold exergy gain
+热侧㶲增量	Hot exergy gain
+仅制冷 · 余热排向环境的㶲损	Cooling only · Rejection loss
+仅制冷 · 含排热总㶲损	Cooling only · Total loss
+仅制冷 · 㶲平衡残差	Cooling only · Exergy error
+总㶲损	Total exergy loss
+㶲平衡残差	Exergy error
+第二定律效率（冷热）	Second-law efficiency
+仅制冷㶲效率	Cooling exergy efficiency
+部件	Component
+㶲损 kW	Loss kW
+㶲损占比 %	Loss %
+部件㶲效率 %	Efficiency %
+熵产 kW/K	Entropy gen. kW/K
+占总㶲损 (%)	Exergy loss share (%)
+部件序号	Component index
+合计	Total
+比焓 (kJ/kg)	Enthalpy (kJ/kg)
+比熵 (kJ/(kg·K))	Entropy (kJ/(kg·K))
+绝压 (kPa) · 对数	Abs. P (kPa) · Log
+温度 (°C)	Temperature (°C)
+路径	Path
+焓 kJ/kg	h kJ/kg
+熵 kJ/(kg·K)	s kJ/(kg·K)
+中间	Intermediate
+绝压 (kPa)	Abs. P (kPa)
+请选择气冷或补气构型，勾选自动寻优后求解	Enable optimization in a gas cooler or injection cycle
+压力扫描与 Brent 迭代	Pressure sweep & Brent
+最大 COP	Max COP
+累计放热量 (%)	Heat rejected (%)
+制冷剂	Refrigerant
+二次侧	Secondary
+单相 Cp	Single-phase Cp
+放热比例 %	Rejection %
+制冷剂 °C	Refrigerant °C
+二次侧 °C	Secondary °C
+温差 K	ΔT K
+赝临界峰	Pseudocritical peak
+显示单位与精度	Units & precision
+单位模板	Unit preset
+当前设置	Current
+工程常用	Engineering
+国际单位制	SI
+制冷常用	HVAC
+压力单位带 (g) 表示表压，其余均为绝对压力。	(g) denotes gauge pressure. All other pressures are absolute.
+切换参考态会清空计算结果。历史记录和焓熵输入保留原数值。	A reference change clears results. Prior h and s entries remain unchanged.
+DEF    工质文件默认值	DEF    Fluid default
+IIR     0 °C 饱和液  ·  200 kJ/kg，1 kJ/(kg·K)	IIR    0 °C sat. liquid · 200 kJ/kg, 1 kJ/(kg·K)
+ASH   −40 °C 饱和液  ·  零焓熵	ASH   −40 °C sat. liquid · zero h, s
+NBP   正常沸点饱和液  ·  零焓熵	NBP   Normal boiling point · zero h, s
+大气压必须大于零。	Ambient pressure must be positive.
+焓熵参考态已切换为	Reference changed to
+。已有焓熵输入、历史和标记数值未换算，请核对。	. Check existing h, s, history and markers. Values were retained.
+全部 GWP	All GWP
+叠加熔化线	Melting line
+边界检查失败	Boundary check failed
+阀后预警	Valve warning
+无法求解	Cannot solve
+固液熔化线	Melting line
+当前工质无可用纯物质熔化线。	No melting line available.
+混合配方逆向寻优	Blend optimization
+分布参数换热器校核	Segmented HX
+AHRI 540 压缩机拟合与校核	AHRI 540 compressor
+板换与湿盘管校核	Plate HX & wet coil
+工况输入	Inputs
+管数和分段数须为正整数。	Tube and segment counts must be positive integers.
+候选组分   ·   勾选 2–5 种	Choose 2–5 components
+对标工质	Reference
+最小摩尔占比 %	Min. mole %
+GWP100 上限（无量纲）	GWP100 limit
+排气上限 °C	Discharge °C
+滑移上限 K	Max. glide K
+容积偏差 %（选填）	Volume tol. %
+COP 按轴功计算。综合分越低越好。GWP100 按质量加权，采用 AR4，HFO 等缺项按 AR6 补充。	Shaft COP. Lower score wins. Mass-weighted GWP100 uses AR4 with AR6 for HFOs and missing values.
+粘贴	Paste
+导入	Import
+冷凝露点 °C	Cond. dew °C
+额定过热 K	Rated SH K
+实际过热 K	Actual SH K
+每转排量 cm³	Volume cm³
+示例为 R134A 合成数据。流量按吸气密度修正，功率沿用拟合值。	Synthetic R134A data. Flow corrected for suction density. Power uses the fit.
+保存选中配方到工质库	Save to fluid library
+设置左侧参数后运行计算	Set inputs and run
+CO₂ 竖管	CO₂ vertical
+几何与壁材	Geometry & wall
+制冷剂入口	Refrigerant inlet
+外侧条件	External side
+离散与修正	Discretization
+并联管 / 通道数	Channels
+内径或宽度 mm	ID / width mm
+壁厚 mm	Wall mm
+管长 m	Length m
+粗糙度 μm	Roughness μm
+壁导热 W/(m·K)	Wall k W/(m·K)
+外侧 h W/(m²·K)	Ext. h W/(m²·K)
+制冷剂流量 kg/s	Ref. flow kg/s
+入口绝压 kPa	Inlet P kPa
+入口焓 kJ/kg	Inlet h kJ/kg
+外侧入口 °C	Ext. inlet °C
+外侧流量 kg/s	Ext. flow kg/s
+外侧 Cp J/(kg·K)	Ext. Cp J/(kg·K)
+微元数	Segments
+矩形通道高度 mm	Height mm
+圆管高度填 0。矩形通道填宽度和高度，按截面长宽比修正。	Round tubes use height 0. Rectangles use width and height.
+管内流向	Flow direction
+水平流道	Horizontal
+竖直向下流	Downflow
+竖直向上流	Upflow
+入口发展段与壁温黏度修正	Entrance & viscosity corrections
+超临界径向分层与浮升力修正	Stratification & buoyancy
+蒸发 °C	Te °C
+冷凝 °C	Tc °C
+实测 kg/s	Meas. kg/s
+拟合 kg/s	Fit kg/s
+残差 kg/s	Δ kg/s
+实测 W	Meas. W
+拟合 W	Fit W
+残差 W	Δ W
+冷凝露点 (°C)	Cond. dew (°C)
+质量流量 (kg/s)	Mass flow (kg/s)
+输入电功率 (W)	Input power (W)
+样本数据    /    双击单元格编辑，末行可追加工况，选中整行后按 Delete 删除。	Samples / Double-click to edit, add a row at the end or select a row and press Delete.
+行    ·    独立工况	rows · Unique
+组	sets
+行无效，请检查温度、流量与功率	invalid rows. Check temperatures, flow and power
+满足 10 组门槛，拟合时校验秩	≥10 cases. Rank checked on fit.
+还需	Need
+组不同的温度组合	more unique pairs
+正在查看拟合样本。修改数据后需要重新拟合。	Editing samples. Refit after changes.
+逐工况残差    /    实测值减去拟合值，悬停查看完整数值。	Residuals / Measured minus fitted. Hover for full values.
+待寻优的混合配方	Optimize a mixture
+沿程分布预览	Profile preview
+部件分布预览	Component preview
+选择 2–5 种组分和对标工质，设置 GWP100、排气温度和温度滑移上限。	Choose 2–5 components, a reference fluid and limits for GWP, discharge temperature and glide.
+计算后可按综合分比较可行配方，并查看收敛曲线和性能前沿。	Compare feasible blends, convergence and the Pareto front after optimization.
+核对几何尺寸、入口工况与外侧条件，或从左侧载入示例。	Check geometry, inlet state and external conditions or load an example.
+求解后可对照温度、传热系数、压降与干度，检查沿程变化。	Compare temperature, heat transfer, pressure drop and quality along the tube.
+选择板式换热器或湿盘管，核对入口和几何参数。	Choose a plate heat exchanger or wet coil and verify geometry and inlet data.
+计算后可切换图表，并逐段查看温度和换热数据。	After solving, inspect temperatures and heat transfer for each segment.
+点击「开始寻优」。选中结果行后可保存到工质库。	Click Optimize. Select a result to save it to the fluid library.
+点击「计算沿程分布」查看结果。	Click Run profile.
+点击「计算部件分布」查看结果。	Click Run component.
+输入已更改，请重新计算。	Inputs changed. Run again.
+质量加权 GWP100 使用 AR4，HFO 等按 AR6 补充。自定义安全提示只反映组分风险。	Mass-weighted AR4 GWP100 with AR6 fallback. Safety notes refer to components only.
+顶部选择制冷剂。板换 Q 以吸热为正，湿盘管冷量以空气放热为正。	Choose refrigerant above. Positive Q means plate absorption or air cooling.
+顶部选择管内工质。Q 为制冷剂吸热量，压力为绝压。	Choose fluid above. Q is heat absorbed. Pressure is absolute.
+顶部选择校核工质。粘贴四列样本或导入 CSV / XLSX 首张表。	Choose fluid above. Paste four columns or import the first CSV/XLSX sheet.
+开始寻优	Optimize
+计算沿程分布	Run profile
+拟合并校核	Fit & validate
+计算部件分布	Run component
+传热系数	HTC
+压降梯度	Gradient
+分层	Layers
+干度	Quality
+样本数据	Samples
+流量拟合	Flow fit
+功率拟合	Power fit
+变蒸发温度	Evap. sweep
+残差表	Residuals
+最优目标收敛	Convergence
+GWP 与 COP 前沿	GWP vs. COP
+温度分布	Temperature
+局部传热系数	Local HTC
+累积压降	Cumulative ΔP
+局部压降梯度	Local ΔP gradient
+超临界分层与浮升力剖面	Layers & buoyancy
+沿程干度	Quality
+流量预测与实测	Flow vs. data
+功率预测与实测	Power vs. data
+变蒸发温度性能	Evap. sweep
+候选按综合分排序，仅列出满足全部约束的非支配解。	Feasible nondominated blends sorted by score.
+同向流换热器    /    沿管长积分，制冷剂吸热为正。	Parallel flow / Positive Q means refrigerant heat gain.
+选择板换或湿盘管，设置工况后查看沿程分布。	Choose a plate or coil, set inputs and run.
+请先选中候选配方。	Select a candidate first.
+寻优-	Optimized-
+已保存	Saved
+。在「物性查询」顶栏工质选择器 → 自定义混合物中选用，或到「记录与配方」管理。	. Choose Custom mixtures in the fluid library or manage recipes in Library.
+正在计算…	Running…
+如需调整输入，可先取消计算。	Cancel to change inputs.
+已评估	Evaluated
+组    最优目标	cases   Best
+综合分	Score
+滑移 K	Glide K
+偏差 %	Diff. %
+组分风险	Risk
+最佳质量 %	Best mass %
+个非支配解    基准 COP	solutions   Ref. COP
+基准 qᵥ	Ref. qᵥ
+内壁 °C	Wall °C
+外侧 °C	External °C
+压力 kPa	P kPa
+累计 ΔP kPa	Total ΔP kPa
+梯度 kPa/m	Gradient kPa/m
+摩擦 kPa	Friction kPa
+加速 kPa	Accel. kPa
+壁面密度 kg/m³	Wall density kg/m³
+拟临界温度 K	Pseudocrit. T K
+重力 kPa	Gravity kPa
+物性取值温度 K	Property T K
+W/K    平均 h	W/K   Mean h
+出口	Outlet
+kPa    能量相对误差	kPa   Energy error
+流量 / 功率    R²	Flow / power R²
+最大偏差 %	Max. error %
+外推	Extrapolation
+W    等熵	W    Isentr.
+%    容积	%    Vol.
+请核对工质与排量	Check fluid and displacement
+工况校核失败	Validation failed
+存在模型提示，点击查看。	Model notes. Click for details.
+已排除	Excluded
+个无效循环。	invalid cycles.
+已取消计算。	Canceled.
+人字波纹板式换热器 BPHE	Brazed plate HX
+空调湿空气除湿盘管 Wet-Coil	Wet coil
+逆流	Counterflow
+顺流	Parallel flow
+板片数	Plates
+板宽 mm	Width mm
+端口中心距 mm	Port pitch mm
+板间距 mm	Gap mm
+波纹角 β °	Angle β °
+面积放大系数	Area factor
+板厚 mm	Thickness mm
+板导热 W/(m·K)	Plate k W/(m·K)
+制冷剂 kg/s	Ref. kg/s
+外侧 kg/s	Ext. kg/s
+外侧黏度 mPa·s	Visc. mPa·s
+外侧导热 W/(m·K)	Ext. k W/(m·K)
+外侧密度 kg/m³	Ext. ρ kg/m³
+蒸发示例	Condenser
+冷凝示例	Evaporator
+出口过热 K	Outlet SH K
+干球温度 °C	Dry bulb °C
+相对湿度 %	RH %
+风量 m³/h	Air m³/h
+大气压 kPa	Ambient kPa
+迎风面积 m²	Face area m²
+管排数	Tube rows
+管外总面积 m²	Outer area m²
+翅片面积占比 %	Fin area %
+管内面积 m²	Inner area m²
+干侧 h W/(m²·K)	Dry h W/(m²·K)
+管内 h W/(m²·K)	Tube h W/(m²·K)
+干翅片参数 mL	Dry fin mL
+每排微元数	Cells per row
+沿风向逆推制冷剂入口焓。管内 h 为有效平均值，翅片效率按 tanh(mL) / mL 换算。	Inlet h is back-calculated along airflow. Tube h is effective. Fin efficiency uses tanh(mL)/mL.
+请先完成部件校核。	Run a component first.
+冷热侧温度	Temperatures
+热流密度	Heat flux
+膜系数与总传热系数	Film & overall HTC
+累计压降	Total ΔP
+摩擦与加速压降	Friction & acceleration
+干球、露点、壁温与制冷剂	Air, wall & refrigerant
+含湿量	Humidity ratio
+微元冷量	Cell cooling
+微元凝结水	Condensate
+板长 m	Length m
+热流 W/m²	Flux W/m²
+制冷剂 h W/(m²·K)	Ref. h W/(m²·K)
+总 U W/(m²·K)	U W/(m²·K)
+kPa   面积	kPa   Area
+m²   平均 U / h	m²   Mean U / h
+kPa   外侧	kPa   External
+°C   外侧 ΔP	°C   External ΔP
+沿风向 %	Air path %
+干球 °C	Dry bulb °C
+露点 °C	Dew °C
+壁温 °C	Wall °C
+出口含湿量 g/kg	Outlet g/kg
+冷量 kW	Cooling kW
+析水 kg/h	Water kg/h
+表面效率	Surface eff.
+分区	Zone
+迎面风速 m/s	Face speed m/s
+干空气 kg/s	Dry air kg/s
+制冷剂入口焓 kJ/kg	Ref. inlet h kJ/kg
+出风量 m³/h	Outlet m³/h
+凝水平均焓 kJ/kg	Water h kJ/kg
+湿	Wet
+干	Dry
+总 / 显 / 潜热	Total / sensible / latent
+析水	Water
+出风	Air out
+%   露点	%   Dew
+°C   湿球	°C   Wet bulb
+°C   湿面积	°C   Wet area
+温度 / °C	Temp. / °C
+热流 / W/m²	Flux / W/m²
+g/kg 干空气	g/kg dry air
+冷量 / kW	Cooling / kW
+凝结水 / kg/h	Condensate / kg/h
+三元组成三角相图	Ternary map
+当前视图暂无可绘制的数据	No data for this view
+评估次数	Evaluations
+可行最优	Best feasible
+投影 X	Projection X
+投影 Y	Projection Y
+搜索历史	Search history
+帕累托前沿	Pareto front
+非支配解	Nondominated
+管长 / m	Length / m
+内壁	Inner wall
+质量干度 Q	Mass quality Q
+当前工况无两相段，干度不适用。	No two-phase segments. Quality does not apply.
+两相段干度	Two-phase quality
+物性比	Property ratio
+未启用分层或无单相段 · 显示主体温度	No layers or single-phase segments · Showing bulk temperature
+主体温度 / K	Bulk T / K
+主体温度	Bulk T
+实测 /	Measured /
+预测 /	Predicted /
+理想线	Ideal
+样本	Sample
+蒸发露点 / °C    (冷凝	Evap. dew / °C (cond.
+额定流量	Rated flow
+功率	Power
+开机 0/1	On 0/1
+最佳触发	Best trigger
+待求解	Unsolved
+关联循环	Cycle
+独立算例	Standalone
+关联低温级	Low stage
+关联高温级	High stage
+关联双级	Two-stage
+低温级 ·	Low ·
+循环工质 ·	Fluid ·
+换热器与管路容积	HX & line volumes
+容器与液位	Vessels & levels
+管径与并联	Tubes & circuits
+油与安装环境	Oil & installation
+两级共用	Both stages
+已切到独立算例，原循环结果保留。可用左侧第一项重新关联。	Standalone case selected. Original cycle retained. Use the first list to relink.
+充注量分布	Charge
+双级与复叠	Cascade
+结霜与除霜	Defrost
+拉温与启停	Cycling
+定充注量变工况漂移	Charge drift
+沿用「制冷循环」求解结果	From solved cycle
+独立算例 · 下方工质	Standalone case
+复叠结果 · 低温级	Cascade · Low
+复叠结果 · 高温级	Cascade · High
+双级结果 · 闪蒸中冷	Two-stage · Flash
+算例工质	Case fluid
+冷凝器 L	Condenser L
+蒸发器 L	Evap. L
+吸气管 L	Suction L
+排气管 L	Discharge L
+液体管 L	Liquid line L
+储液器 L	Receiver L
+气液分离器 L	Separator L
+储液器液位 %	Receiver %
+分离器液位 %	Separator %
+管内径 mm	Tube ID mm
+并联管数	Circuits
+油量 kg	Oil kg
+溶解量 kg/kg 油	kg/kg oil
+房间面积 m²	Room m²
+安装高度 m	Height m
+吸气管远端 ΔT K	Suction ΔT K
+排气管远端 ΔT K	Disch. ΔT K
+液体管远端 ΔT K	Liquid ΔT K
+选择工质后使用独立算例，原制冷循环保持不变。取消选择可保留关联。	Select a fluid for a standalone case. Cancel to keep the existing link.
+闪蒸中冷器 L	Intercooler L
+中冷器液位 %	Level %
+双工质复叠	Cascade
+双级 · 完全中冷	Full cooling
+双级 · 不完全中冷	Partial cooling
+低温级	Low stage
+高温级	High stage
+自动寻优 · 最大 COP	Maximize COP
+手动指定中间工况	Manual
+蒸发温度 °C	Evap. °C
+冷凝温度 °C	Cond. °C
+复叠夹点 K	Pinch K
+低温级冷凝 °C	Low cond. °C
+中间绝压 kPa	Mid P kPa
+目标制冷量 kW	Target kW
+外端过热 K	End SH K
+外端过冷 K	End SC K
+循环工质	Cycle fluid
+迎面风量 m³/h	Air m³/h
+翅片面积 m²	Fin area m²
+净片距 mm	Fin gap mm
+运行时长 min	Runtime min
+步长 min	Step min
+除霜时长 min	Defrost min
+除霜电功率 kW	Heater kW
+反向取热 kW	Reverse kW
+冷库降温	Cool room
+水箱加热	Heat tank
+热容 kJ/K	Capacity kJ/K
+围护 UA kW/K	UA kW/K
+环境温度 °C	Ambient °C
+初始负载 °C	Initial °C
+目标温度 °C	Target °C
+回差半宽 K	Half-band K
+最短开 / 停 s	Min. on/off s
+启动时间常数 s	Start τ s
+时长 min	Time min
+步长 s	Step s
+两端逼近温差 K	Approach K
+模型说明	Model notes
+参数使用标注的工程单位。下方说明可点击展开，图表支持缩放、悬停与双击复位。	Use indicated units. Click notes for details. Scroll to zoom, double-click to reset.
+独立工质	Standalone
+换工质并使用独立算例  ▾	Change fluid & unlink ▾
+选择已求解的单级、双级或复叠循环，也可运行独立算例。	Link a solved cycle or run a standalone case.
+复叠模式独立选择两种工质。双级中冷共用一种纯工质。	Cascade uses two fluids. Two-stage cooling uses one pure fluid.
+逐步求解湿空气与蒸发器的热平衡，比较各触发时刻。	Solve air and evaporator balances at each step to compare triggers.
+按温控回差和最短开停时间，积分负载温度与耗电量。	Integrate load temperature and electricity using deadband and minimum run times.
+先标定额定充注量，再改变工况或选择扫描。	Calibrate charge before changing conditions or running a sweep.
+请先计算「制冷循环」，或选择独立算例。	Solve a cycle or use a standalone case.
+独立算例采用蒸发 0 °C、冷凝 40 °C、制冷量 10 kW。油量填 0 可忽略溶解量。	Standalone uses 0 °C evaporation, 40 °C condensation and 10 kW cooling. Zero oil ignores dissolution.
+复叠器两端采用饱和液体和饱和蒸气。中间绝压仅用于双级模式。	Cascade endpoints use saturated liquid and vapor. Mid P applies to two stages only.
+除霜期间停止供热。反向取热填 0 表示仅计停机和耗电。	No heating during defrost. Zero reverse heat counts downtime and power only.
+开机时制冷或制热能力按指数建立，停机时两侧压力按 90 s 时间常数均压。	Capacity ramps exponentially. Shutdown pressure equalization uses a 90 s time constant.
+标定按当前外侧条件、转速、两器 UA 及基准过冷度计算。改变硬件或工质后请重新标定。	Calibration uses ambient, speed, UA and base subcooling. Recalibrate after fluid or hardware changes.
+分级性能	Stage results
+设置左侧参数后，点击「开始计算」	Set inputs and click Run
+选定的循环尚未求解。	Linked cycle not solved.
+并联管数须为正整数。	Circuits must be a positive integer.
+计算完成。页内可导出当前数据，在「本页体检」中导出完整 Excel 或 PDF 报告。	Done. Export data here or use Review for a full Excel or PDF report.
+单工况 · 3×3 对比	Point · 3×3
+环境温度扫描 · °C	Ambient °C
+压缩机转速扫描 · rpm	Speed rpm
+Hermite 初值 · 原生 EOS 精算	Hermite seed · EOS solve
+按当前工况标定额定充注量	Calibrate charge
+总充注量 kg	Charge kg
+固定过冷基准 K	Base SC K
+扫描起点	Start
+扫描终点	End
+扫描点数	Points
+蒸发 UA kW/K	Evap. UA kW/K
+冷凝 UA kW/K	Cond. UA kW/K
+蒸发外侧入口 °C	Evap. inlet °C
+蒸发热容流率 kW/K	Evap. C kW/K
+冷凝热容流率 kW/K	Cond. C kW/K
+蒸发初值 °C	Evap. T₀ °C
+冷凝初值 °C	Cond. T₀ °C
+辅机 kW	Aux. kW
+扫描至少需要两个点。	At least two points required.
+已写入额定充注量。改变环境或转速后运行对比。	Rated charge set. Change ambient temperature or speed to compare.
+漂移计算完成，可切换视图或导出报告。	Drift solved. Select a view or export a report.
+环境 °C	Ambient °C
+定充注 SC K	Charge SC K
+定过冷 SC K	Fixed SC K
+定充注 COP	Charge COP
+定过冷 COP	Fixed SC COP
+定充注高压 kPa	Charge high kPa
+定过冷高压 kPa	SC high kPa
+定充注低压 kPa	Charge low kPa
+定过冷低压 kPa	SC low kPa
+充注 kg	Charge kg
+定过冷所需 kg	Fixed SC kg
+液位 %	Level %
+阀前干度	Valve inlet Q
+蒸发夹点 K	Evap. pinch K
+冷凝夹点 K	Cond. pinch K
+蒸发 UA 偏差	Evap. UA error
+冷凝 UA 偏差	Cond. UA error
+充注偏差	Charge error
+迭代数	Iterations
+诊断	Diagnostics
+已标定	Calibrated
+定充注	Fixed mass
+过冷	SC
+蒸发 / 冷凝	Evap. / Cond.
+点    过冷	points    SC
+。详见诊断列。	. See diagnostics.
+基准曲线保持指定过冷度，两条曲线均匹配两器 UA。	Reference uses fixed subcooling. Both models match both UA values.
+储液器按给定液位计算，过冷消失后先排空再求阀前干度。	Receiver uses specified level. After subcooling vanishes it empties before inlet quality is solved.
+额定标定	Calibration
+漂移数据	Drift data
+单点对比	Comparison
+过冷度漂移	SC drift
+过冷度 / K	Subcooling / K
+制冷 COP 对比	COP comparison
+高低压漂移	Pressure drift
+绝压 / kPa	Abs. P / kPa
+固定充注量	Fixed charge
+固定过冷度	Fixed SC
+充注量 kg	Charge kg
+性能对照	Performance
+定充注 kg	Fixed mass kg
+定过冷 kg	Fixed SC kg
+部件滞留量	Hold-up
+质量 / kg	Mass / kg
+部件充注明细	Charge data
+质量通量	Mass flux
+蒸发 / 冷凝通量	Evap. / Cond. flux
+kg/(m²·s)     两相区液体	kg/(m²·s)   Two-phase liquid
+换热器按单位容积等热流积分，连接管等压，远端 ΔT 相对循环状态点，静态容器按液位计算。	HX integration uses uniform volumetric heat flux. Lines are isobaric. End ΔT is relative to cycle states. Vessel charge uses level.
+充注量 g	Charge g
+占比 %	Share %
+容积 L	Volume L
+模型	Model
+闪蒸中冷器	Intercooler
+制冷剂质量 / g	Refrigerant mass / g
+各部件滞留质量	Hold-up by component
+部件分布表	By component
+空泡模型	Void fraction
+总量 g	Total g
+冷凝器 g	Condenser g
+蒸发器 g	Evaporator g
+两相区液体 g	Two-phase liquid g
+四模型对比	Four models
+总充注量 g	Total charge g
+面积 m²	Area m²
+面积估算值 g	Area estimate g
+安全提示	Safety notes
+安全初筛	Safety check
+低温级冷凝	Low-stage cond.
+寻优	Optimize
+指定	Specified
+·    制冷 COP	· Cooling COP
+kW    制热	kW   Heating
+kW    制热 COP	kW   Heating COP
+实际夹点	Pinch
+K    复叠负荷	K   Cascade duty
+几何均压	Geometric mean P
+kPa    对应 COP	kPa   COP
+流量比	Flow ratio
+换热残差	HX error
+kW    整机残差	kW   System error
+kW    驱动损失排向环境。	kW   Drive losses to ambient.
+级别	Stage
+流量 kg/s	Flow kg/s
+轴功 kW	Shaft kW
+吸气 °C	Suction °C
+吸气 kPa	Suction kPa
+排气 kPa	Discharge kPa
+低压 / 低温	LP / Low
+高压 / 高温	HP / High
+结果	Results
+低温级冷凝温度	Low cond. T
+高温级蒸发温度	High evap. T
+最小温差	Min. ΔT
+均压 COP	Mean P COP
+中冷流量比	Intercooler flow ratio
+复叠器热负荷	Cascade duty
+中冷负荷	Intercooler duty
+整机能量残差	System energy error
+整机与守恒	System balance
+位置	Location
+双回路 lg P–h	Dual lg P–h
+双回路 T–s	Dual T–s
+P / kPa  对数	P / kPa log
+低压级吸气	LP suction
+低压级排气	LP discharge
+高压级吸气	HP suction
+高压级排气	HP discharge
+冷凝出口	Cond. outlet
+一级节流	First valve
+闪蒸气	Flash vapor
+闪蒸液	Flash liquid
+二级节流	Second valve
+循环状态与过程数据	Process states
+无霜，无需除霜	No frost. Defrost unnecessary.
+建议	Suggested
+min 除霜    周期平均	min defrost   Average
+周期 COP	Cycle COP
+露点	Dew
+°C    含湿量	°C   Humidity
+g/kg    比焓	g/kg   Enthalpy
+按平均供热量寻优，按设定时长线性融霜。风量模型保留 8% 最小开度，供趋势评估。	Maximize average heat. Frost melts linearly. Airflow retains 8% minimum opening for trend analysis.
+时间 min	Time min
+霜厚 mm	Frost mm
+瞬时 COP	Instant COP
+平均制热 kW	Mean heat kW
+析霜 g/min	Frost g/min
+霜量 kg	Frost kg
+导热 W/(m·K)	k W/(m·K)
+功率 kW	Power kW
+热差 kW	Imbalance kW
+推荐触发	Trigger
+是	Yes
+霜层与换热衰减	Frost & decay
+除霜时刻寻优	Defrost timing
+制热量与瞬时 COP	Heat & COP
+蒸发温度与壁温	Evap. & wall T
+有效风量与析霜率	Air & frost rate
+霜层物性	Frost properties
+逐步计算数据	Step data
+周期时间 min	Cycle min
+净供热 kW	Net heat kW
+运行模式	Mode
+逆循环除霜	Reverse defrost
+制热	Heating
+完整周期 · 供热与耗电	Heat & power
+完整周期 · 霜量与供热	Frost & heat
+完整周期数据	Cycle data
+末温	End T
+°C    开机率	°C   Duty
+%    启动	%   Started
+耗电	Energy
+kWh    综合 COP	kWh   COP
+积分残差	Integration error
+kJ    环境热流以进入负载为正。	kJ   Positive heat enters load.
+启动时电功率立即建立，停机均压为估算。温控器按步长采样。	Instant power at startup. Shutdown equalization is estimated. Thermostat samples each step.
+负载 °C	Load °C
+蒸发 kPa	Evap. kPa
+冷凝 kPa	Cond. kPa
+耗电 kWh	Energy kWh
+开机率 %	Duty %
+供冷/热 kW	Output kW
+环境热流 kW	Ambient kW
+累计供能 kWh	Delivered kWh
+环境净热 kWh	Ambient kWh
+综合 COP	Overall COP
+负载温度与启停	Load & cycling
+两侧绝对压力	Pressures
+累计耗电与开机率	Energy & duty
+供能与电功率	Heat & power
+累计供能与能效	Energy & COP
+拖动调整画布和表格高度，双击恢复默认比例	Drag to resize. Double-click to reset.
+交互流程图	Schematic
+流股与比㶲	Streams
+设备衡算	Balances
+lg P–h 压焓图	lg P–h
+T–s 温熵图	T–s
+约束	Limits
+导入 JSON	Load JSON
+保存 JSON	Save JSON
+设备 ▾	Unit ▾
+计算网络	Solve
+正在求解	Solving
+拖动 ▷ 到 ○ 连线  ·  双击调参  ·  右键编辑  ·  Del 删除	Drag ▷ to ○ · Double-click to edit · Del to remove
+Hermite 初值	Hermite seed
+焓熵参考态已变化，请重载模板或导入同参考态网络。	Reference changed. Reload a template or network with the same reference.
+自定义网络请在 JSON 中同步更换工质与焓初值。	Update fluid and initial enthalpies in the custom JSON.
+泡点 °C	Bubble °C
+负荷 kW	Load kW
+比焓 kJ/kg	h kJ/kg
+未知锚点	Unknown anchor
+请先选择可用模板或导入网络。	Choose a template or import a network.
+焓熵参考态不同，请重新加载。	Reference mismatch. Reload.
+正在求解端口方程与逆流换热分段…	Solving port equations and counterflow segments…
+编号	ID
+流股	Stream
+设备	Unit
+电功 kW	Power kW
+吸热 kW	Heat in kW
+熵产 W/K	Entropy W/K
+入口编号	Inlet ID
+出口编号	Outlet ID
+气相 kW	Vapor kW
+两相 kW	Two-phase kW
+液相 kW	Liquid kW
+夹点 K	Pinch K
+外侧入 °C	Ext. in °C
+外侧出 °C	Ext. out °C
+外侧增㶲 kW	Ext. exergy kW
+内回热 kW	IHX kW
+制冷	Cooling
+kW     放热	kW   Rejected
+kW     用电	kW   Input
+㶲损	Exergy loss
+个独立方程   ·	equations ·
+次迭代   ·   最大残差	iterations · Max. error
+·   能量 / 㶲偏差	· Energy / exergy error
+kW   ·   吸热为正	kW · Heat in positive
+P  kPa  ·  对数刻度	P kPa · Log
+网络约束	Constraints
+每行一个约束，选中整行按 Delete 删除。负荷取换热器出口，吸热为正，放热为负。	One constraint per row. Select a row and press Delete to remove it. HX load is positive for absorption.
+给定值	Setpoint
+流量锁定与负荷约束通常只需其一。	Usually specify either flow or load.
+应用约束	Apply
+应用并重算	Apply & solve
+请选择流股与约束类型	Select stream and constraint type
+辅机电功率	Auxiliary power
+设备参数   /	Unit /
+每转排量 cm³（0 关闭锁流）	Volume cm³ (0 unlocks flow)
+出口过热度	Outlet SH
+出口过冷度	Outlet SC
+指定换热量	Fixed heat
+逆流 UA 匹配	Match UA
+出口过热 / 过冷 K	Outlet SH / SC K
+换热量 kW（放热为负）	Heat kW (negative out)
+传热能力 UA kW/K	UA kW/K
+外侧热容流率 kW/K	External C kW/K
+压降 kPa	ΔP kPa
+第一出口分流比（0 由负荷决定）	Split (0 from load)
+回热效能 %	Effectiveness %
+热侧压降 kPa	Hot ΔP kPa
+冷侧压降 kPa	Cold ΔP kPa
+出口取两入口较低压力	Lower inlet pressure
+两入口与出口等压	Equal pressures
+阀后流股未连接。	Valve outlet disconnected.
+端口按流股编号连接，阀门等焓降压。切换锁流、分流或换热模式后，可在「约束」增删锚点以匹配自由度。	Ports use stream IDs. The valve is isenthalpic. Adjust constraints after changing flow, split or heat transfer modes.
+拓扑与工况 JSON	Network JSON
+网络 JSON 无效，请核对工质、端口和从零开始的流股索引。	Invalid JSON. Check fluid, ports and zero-based stream indices.
+流股端口缺失或重复占用。	Missing or duplicate ports.
+请切换至文件采用的焓熵参考态	Switch reference to
+自定义网络	Custom network
+请先计算网络。	Solve first.
+PDF 图纸	PDF drawing
+工况与结果	Inputs & results
+网络	Network
+㶲死态	Dead state
+放热 kW	Rejected kW
+压缩机电功 kW	Compressor kW
+辅机电功 kW	Auxiliary kW
+设备总㶲损 kW	Exergy loss kW
+能量闭合差 kW	Energy error kW
+㶲闭合差 kW	Exergy error kW
+独立方程 / 迭代次数	Equations / iterations
+换热以吸热为正。驱动损失排入环境，辅机仅计入系统 COP。	Positive heat enters the fluid. Drive losses go to ambient. Auxiliary power affects system COP only.
+流股物性与比㶲	Stream properties
+网络流程图	Flowsheet
+自由拓扑网络    工程计算书	Network report
+工况与概览	Case overview
+清空画布	Clear
+自动排版	Arrange
+撤销	Undo
+重做	Redo
+· 点击画布空白处放置，Esc 取消	· Click to place, Esc to cancel
+拖入或点击后放置 ·	Drag or click to place ·
+2 入 2 出 (H/C)	2 in 2 out (H/C)
+1 入 2 出	1 in 2 out
+2 入 1 出	2 in 1 out
+1 入 1 出	1 in 1 out
+边界约束	Constraint
+待连	Open
+已恢复网络草稿。焓熵参考态已变化，请切回原参考态后重新求解。	Draft restored. Restore the prior reference before solving.
+编辑设备参数	Edit unit
+为此流股添加边界约束	Constrain stream
+删除此设备	Delete unit
+断开此流股	Disconnect
+压缩机	Comp.
+冷凝器	Cond.
+蒸发器	Evap.
+膨胀阀	Valve
+背压阀	BPV
+内回热器	IHX
+分流器	Split
+混合器	Mix
+拓扑未闭合 · 从图元栏拖入设备，或选中图元后点击画布	Open network · Drag a unit or click to place
+出口 → …	Out → …
+入口 ← …	In ← …
+拓扑未闭合 · 还有	Open network ·
+个端口待连线（如：	ports open (e.g.
+拓扑未闭合 · 存在孤立子图，请连接各组设备	Disconnected groups. Connect the units.
+拓扑未闭合 · 设备不可自连	A unit cannot connect to itself.
+网络检查 ·	Network ·
+拓扑已闭合 · 欠定：未知量 3N =	Underspecified · Unknowns 3N =
+，当前方程 M =	, equations M =
+，还需补充	, add
+个边界约束（右键流股或点「约束」添加）	constraints via right-click or Limits
+超定：当前方程 M =	Overspecified · M =
+超出未知量 3N =	exceeds 3N =
+，请移除	, remove
+个冗余约束	redundant constraints
+自由度完备 (3N = M =	Fully specified (3N = M =
+) · 点击「计算网络」或按 Enter 求解	) · Click Solve or press Enter
+指定温度  ·  °C	Fixed T · °C
+指定绝压  ·  kPa	Fixed P · kPa
+匹配两器 UA  ·  °C 初值	UA · Initial °C
+制冷量  kW	Cooling kW
+制热量  kW	Heating kW
+质量流量  kg/s	Flow kg/s
+每转排量  cm³/rev	Vol. cm³/rev
+压缩机电功率  kW	Power kW
+阀门开度  %（需标定）	Valve % (fit)
+冷凝压降 kPa	Cond. ΔP kPa
+冷凝外侧入口 °C	Cond. inlet °C
+蒸发器 UA kW/K	Evap. UA kW/K
+冷凝器 UA kW/K	Cond. UA kW/K
+未知变量	Unknown variable
+循环参数模式无效。	Invalid cycle mode.
+按开度计算时请指定温度或绝压，以保持标定工况。	Use fixed T or absolute P for calibrated opening.
+开度须大于 0 且不超过 100%。	Opening must be in (0,100]%.
+请先按制冷量计算，点击「阀门标定」填写同工况数据，再切换到开度模式。	Solve by cooling capacity and calibrate valve data at this state before selecting opening.
+输入须为有限数值。	Use finite values.
+过热、过冷、压降和辅机功率不能为负。	Superheat, subcooling, pressure drop and auxiliary power must be nonnegative.
+效率应大于 0 且不超过 100%。	Efficiency must be in (0,100]%.
+目标、转速和热容流率须为正，入口温度须高于绝对零度。	Target, speed and capacity rates must be positive. Inlet T must exceed absolute zero.
+两器匹配要求两个 UA 均为正。	Both UA values must be positive.
+制热量 (kW)	Heating (kW)
+总电功率 (kW)	Total power (kW)
+流量 (kg/s)	Flow (kg/s)
+阀后干度	Valve outlet Q
+蒸发夹点 (K)	Evap. pinch (K)
+冷凝夹点 (K)	Cond. pinch (K)
+物性无效。	Invalid properties.
+蒸发侧设定须低于冷凝侧。	Evaporator setting must be below condenser setting.
+蒸发器出口露点	Evaporator dew point
+冷凝器出口泡点	Condenser bubble point
+阀前压力或温度层级无效，请减小蒸发压降或调整工况。	Invalid valve inlet P or temperature levels. Check evaporator pressure drop.
+吸气须为饱和蒸气或过热蒸气。	Suction must be saturated or superheated vapor.
+压缩机等熵排气	Isentropic discharge
+等熵压缩求解失败。	Isentropic compression failed.
+压缩机实际排气	Actual discharge
+排气非干蒸气或压缩过程无效。请检查过热度、压比和效率。	Check discharge dryness, superheat, pressure ratio and efficiency.
+阀前未达到液态。	No liquid at valve inlet.
+节流结果无效，阀后须保留液相且满足等焓降压。 Δh=	Invalid throttling. Require isenthalpic pressure drop and some liquid at outlet. Δh=
+单位制冷量、放热量及压缩功均须为正。	Cooling, rejection and compression work must be positive.
+流量无效或能量衡算未通过。	Invalid flow or energy balance.
+阀后为过冷液体，干度无定义。	Subcooled valve outlet. Quality undefined.
+饱和吸气，未留过热裕度。	Saturated suction. No superheat margin.
+饱和液体进阀，未留过冷裕度。	Saturated valve inlet. No subcooling margin.
+二次侧存在温差交叉或零夹点。当前负荷无法在给定外部条件下实现，相关 UA 无效。	Zero pinch or temperature cross. Load infeasible and UA invalid.
+相区分界迭代未收敛。	Phase boundary did not converge.
+蒸发器分段	Evap. sections
+冷凝器分段	Cond. sections
+相区顺序异常，请检查压力。	Unexpected phase order. Check pressure.
+未找到正传热温差初值，请调整外侧流率、入口温度或负荷。	No positive temperature difference. Check flow, inlet temperature and load.
+两器匹配    第	UA iteration
+次迭代    最大 UA 相对偏差	Max. relative UA error
+两器 UA 匹配未收敛，请先用指定温度模式核对所需 UA、负荷及初值。	UA match failed. Check UA, load and initial values at fixed T.
+追踪压缩、等焓节流路径与相界线…	Tracing compression, expansion and phase boundaries…
+压缩路径	Compression
+估算压缩路径经过湿区，请提高吸气过热度并检查工质。	Compression enters the wet region. Increase suction superheat and check fluid.
+节流路径	Throttling
+部分饱和边界未收敛，图中已断开。	Unconverged saturation segments omitted.
+未绘制背景饱和线	Saturation background omitted
+每行应有两列数字，分别为开度 % 和流量 kg/h。	Enter opening % and flow kg/h on each line.
+开度	Opening
+开度须在 0 到 100 之间，流量非负，两列均须严格递增。	Use 0–100% opening and nonnegative flow. Both must increase strictly.
+请提供 2 到 500 行标定点。	Supply 2–500 calibration points.
+请切换到制冷量模式，按当前工质和阀前后工况重新标定。	Recalibrate under current conditions in cooling mode.
+阀门流量为零，无法形成循环。	Zero valve flow.
+设定开度超出阀门标定范围，请调整输入。	Opening outside calibration range.
+阀前后工况或工质与标定条件不符，未估算开度。	Valve or fluid conditions differ from calibration. Opening unavailable.
+所需流量超出阀门标定范围，未外推开度。	Flow outside calibrated range. Opening not extrapolated.
+请核对扫描变量、起止值和点数。	Check variable, limits and count.
+变工况计算	Sweep
+说明	Notes
+整机	System
+制冷量 / 总电功率	Cooling / total power
+冷凝放热 / 总电功率	Heating / total power
+蒸发器吸热	Evaporator duty
+冷凝器放热	Condenser duty
+压缩机 + 辅机	Compressor + auxiliary
+外置风机、水泵等	Fans, pumps, etc.
+质量流量	Mass flow
+四部件共用	Shared flow
+放热 − 吸热 − 工质压缩功率	Rejected − absorbed − work
+工质侧 COP	Fluid COP
+未计外部损失	Excludes external losses
+单位制冷量	Specific cooling
+单位容积制冷量	Volumetric capacity
+按吸气体积	Suction volume basis
+蒸发露点	Evap. dew
+蒸发器出口压力	Evap. outlet P
+冷凝泡点	Cond. bubble
+冷凝器出口压力	Cond. outlet P
+匹配	Match
+迭代次数	Iterations
+最大 UA 偏差	Max. UA error
+相对给定值	Relative to target
+排气绝压 / 吸气绝压	Discharge / suction P
+排气温度	Discharge T
+按等熵效率反算	From isentropic efficiency
+等熵比功	Isentropic work
+实际比功	Actual work
+工质压缩功率	Fluid compression power
+绝热压缩	Adiabatic compression
+输入电功率	Electrical input
+不含辅机	Excl. auxiliaries
+外部驱动损耗	Drive losses
+未计入冷凝器热负荷	Excl. from condenser duty
+吸气体积流量	Suction volume flow
+每转排量	Displacement
+按容积效率与转速换算	From volumetric efficiency and speed
+所需理论输气量	Swept flow
+按容积效率换算	From volumetric efficiency
+节流压降	Valve ΔP
+阀前 − 阀后	Inlet − outlet
+按同工况标定流量线性插值	Linear interpolation of calibrated flow
+未提供阀门标定数据	Valve not calibrated
+出口温度	Outlet T
+等焓闪蒸	Isenthalpic flash
+闪蒸气质量分数	Flash mass fraction
+两相区有效	Two-phase only
+闪蒸气流量	Flash flow
+阀后液体流量	Outlet liquid flow
+焓差	Enthalpy change
+理想节流为零	Zero for ideal throttling
+绝热节流	Adiabatic expansion
+换热量	Heat rate
+吸热	Absorbed
+放热	Rejected
+气相段	Vapor zone
+过热	Superheat
+去过热	Desuperheat
+两相段	Two-phase zone
+液相段	Liquid zone
+预热	Preheat
+制冷剂压降	Refrigerant ΔP
+沿热负荷线性分配	Linear in heat load
+外侧入口	External inlet
+外侧出口	External outlet
+恒热容流率	Constant capacity rate
+分段采样，含相区分界	Segmented incl. phase boundaries
+所需 UA	Required UA
+各段热负荷 / 对数平均温差之和	Sum of segment duty / LMTD
+提示	Notes
+状态 / 过程	State / process
+比熵 kJ/(kg·K)	s kJ/(kg·K)
+干度 kg/kg	Q kg/kg
+换热进度 %	Progress %
+1  吸气	1  Suction
+2  排气	2  Discharge
+3  阀前	3  Valve in
+4  阀后	4  Valve out
+2s  等熵排气	2s  Isentropic
+估算阀开度 %	Opening %
+有提示	Notes
+正常	OK
+类别	Category
+项目 / 过程	Item / process
+数值或温度	Value or T
+单位或绝压	Unit or P
+说明或比焓	Note or h
+外侧温度	External T
+换热进度	Progress
+扫描 11	Sweep 11
+扫描 12	Sweep 12
+扫描 13	Sweep 13
+扫描 14	Sweep 14
+扫描 15	Sweep 15
+扫描 16	Sweep 16
+扫描 17	Sweep 17
+换热温差为正	Positive ΔT
+温差交叉，设定负荷不可实现	Temperature cross. Load infeasible.
+单级稳态，工质侧压缩功与外部电功分开计算	Steady single stage with separate fluid and electrical work
+蒸发 / 冷凝侧设定或初值	Evap. / cond. inputs
+阀标定	Valve calibration
+工质文件	Fluid file
+阀前后绝压 kPa	Valve pressures kPa
+阀前温度 °C	Valve inlet °C
+开度 % / 流量 kg/h	Opening % / flow kg/h
+过热 K	SH K
+过冷 K	SC K
+指定蒸发 UA kW/K	Evap. UA kW/K
+指定冷凝 UA kW/K	Cond. UA kW/K
+性能	Performance
+分段	Segments
+变工况	Sweep
+绝压 (kPa)  ·  对数刻度	Abs. P (kPa) · Log
+饱和边界	Saturation
+等熵终点	Isentropic end
+逆流换热	Counterflow
+沿制冷剂流向累计换热量 (kW)	Cumulative duty (kW)
+二次流体  ←	Secondary ←
+标准四部件	Basic cycle
+双温区并联双蒸发器	Dual evaporator
+生活热水串联双冷凝器	Dual condenser
+分流内回热与副冷却	Split IHX
+吸气	Suction
+冷凝液	Condensate
+回收器出口	Recovery outlet
+热水回收器	Water HX
+主冷凝器	Main cond.
+冷藏进液	Chiller inlet
+冷冻进液	Freezer inlet
+冷藏阀后	Chiller valve out
+冷藏回气	Chill
+背压阀后	BPV out
+冷冻阀后	Freezer valve out
+冷冻回气	Freeze
+冷藏膨胀阀	Chill valve
+冷藏蒸发器	Chill evap.
+背压调节阀	BPV
+冷冻膨胀阀	Freeze valve
+冷冻蒸发器	Freeze evap.
+回热进液	IHX liquid in
+旁通液	Bypass
+回热出液	IHX liquid out
+混合液	Mixed liquid
+副冷出液	Subcooler out
+阀后	Valve out
+回热进气	IHX gas in
+副冷却器	Subcooler
+无效的物性状态	Invalid state
+未知设备	Unknown unit
+端口数不匹配	Port count mismatch
+压降不能为负	Negative pressure drop
+要求干蒸气压缩且排压高于吸压	Require dry vapor and a pressure rise
+不能升压，请在高压支路降压汇合	Reduce high-side pressure before mixing
+逆流夹点非正，请调整外侧温度、热容流率或负荷	Nonpositive pinch. Check external T, flow and load
+熵产为负或无效，请检查边界条件	Invalid entropy generation. Check conditions
+效率、转速或排量无效	Invalid efficiency, speed or displacement
+分流比例须在 [0,1) 内，0 表示由支路负荷决定	Split must be in [0,1). Zero uses branch load
+回热效能须在 0 到 1 之间	IHX effectiveness must be in [0,1]
+回热器冷热侧入口条件无效	Invalid IHX inlets
+外侧边界无效	Invalid external conditions
+过热或过冷度不能为负	Negative superheat or subcooling
+UA 必须为正	UA must be positive
+换热边界须为 Offset、Duty 或 UA	Expected Offset, Duty or UA
+换热方向与设备设定不符	Heat transfer direction mismatch
+相界迭代失败	Phase boundary failed
+外侧温差交叉，请调整入口温度、热容流率或初值	Temperature cross. Check inlets, flow and initialization
+检查流股数 (2–300)、设备、约束及辅机功率	Check streams (2–300), units, constraints and power
+流股编号须唯一，名称与工质不能为空	Unique stream IDs, names and fluids required
+流股索引越界	Stream index out of range
+重复入口流股	Duplicate inlet
+重复出口流股	Duplicate outlet
+同一流路工质不一致	Inconsistent fluid
+未闭合，每条流股必须各连接一个输出端口和一个输入端口	Each stream needs one inlet and outlet
+锚点索引或值无效	Invalid anchor
+负荷锚点须指向换热器出口	Load anchor requires HX outlet
+已指定换热量，请把重复的负荷锚点改为流量或出口焓约束。	Heat already set. Specify flow or outlet enthalpy instead.
+网络自由度	Degrees of freedom
+欠定	Underspecified
+超定	Overspecified
+，未知数	, unknowns
+，独立方程	, equations
+，请	, please
+增加	add
+个约束（压力、流量或负荷）	constraints (P, flow or load)
+的流量、绝压须为正，焓须有限	requires positive flow and absolute P and finite h
+无法识别锚点	Unknown anchor
+残差方程数或数值异常	Invalid residuals
+雅可比矩阵奇异，检查重复或缺失约束，流股索引	Singular Jacobian. Check constraints at stream
+，变量	, variable
+恢复原始网络初值	Restore initial values
+网络迭代	Iteration
+Armijo 回溯未找到下降步，残差	Armijo failed. Error
+。请检查初值或边界	. Check initialization and boundaries
+网络未收敛，最大残差	Network did not converge. Max. error
+物性回算失败	State recovery failed
+全网能量或㶲未闭合	Energy or exergy imbalance
+未分级	Unrated
+WMO 约值	WMO estimate
+直接排放约定	Direct emission convention
+未知	Unknown
+无数据	No data
+无效质量组成。	Invalid mass fractions.
+组分上限	Component limit
+含未定级组分	Unrated components
+摩尔组成	Mole fractions
+请选择 2 到 20 种纯流体。	Choose 2–20 pure fluids.
+存在重复或无效的组分。	Duplicate or invalid components.
+配比必须非负且合计大于零。	Require nonnegative ratios with positive sum.
+配比	Composition
+缺少组分文件	Missing component file
+未能换算混合物配比。	Composition conversion failed.
+REFPROP 返回的组成未归一，无法显示相组成。	Unnormalized REFPROP composition. Phase split unavailable.
+相态温度、压力或密度无效。	Invalid phase temperature, pressure or density.
+无法获得相焓熵。	Phase enthalpy or entropy unavailable.
+摩尔衡算偏差超过 10⁻⁵，请检查相平衡结果。	Mole balance error exceeds 10⁻⁵. Check equilibrium.
+未生成相边界样条。	No phase boundary spline.
+相边界返回了另一密度根。	Unexpected phase density root.
+超临界流体	Supercritical
+饱和液体	Sat. liquid
+饱和蒸气	Sat. vapor
+气液两相	Two-phase
+未找到	Missing
+文件路径过长。	File path too long.
+请从列表选择工质。	Select a fluid.
+找不到工质文件	Fluid file missing
+工质组成无效，请检查数据库。	Invalid fluid composition. Check database.
+无法获取摩尔质量。	Molar mass unavailable.
+不支持该输入组合。	Unsupported input pair.
+请输入有限数值。	Enter finite values.
+温度必须高于绝对零度。	Temperature must exceed absolute zero.
+绝对压力必须大于零。	Absolute pressure must be positive.
+密度必须大于零。	Density must be positive.
+质量干度必须在 0 到 1 之间。	Mass quality must be between 0 and 1.
+支路组分不匹配。	Branch composition mismatch.
+无法确定状态，请检查输入条件。	State unresolved. Check inputs.
+质量干度计算失败。	Quality calculation failed.
+干度计算未收敛，请检查饱和条件。	Quality did not converge. Check saturation inputs.
+未知焓熵参考态	Unknown reference
+焦耳–汤姆逊系数	Joule–Thomson coefficient
+等温压缩率	Isothermal compressibility
+体膨胀系数	Thermal expansion
+等熵指数	Isentropic exponent
+无法取得局部表面张力。	Surface tension unavailable.
+吸气管	Suction line
+排气管	Discharge line
+液体管	Liquid line
+储液器	Receiver
+气液分离器	Separator
+油中溶解	Oil solution
+Homogeneous 均相	Homogeneous
+Zivi 滑移	Zivi slip
+Smith 环状夹带	Smith annular
+Rouhani–Axelsson 漂移流	Rouhani–Axelsson drift
+干度或气液密度无效。	Invalid quality or density.
+漂移流模型要求正管径、质量通量和表面张力。	Drift model requires positive diameter, flux and tension.
+空泡份额超出范围。	Void fraction out of range.
+连接管跨越相界，请核对远端温差。	Line crosses phase boundary. Check end ΔT.
+该工质未配置可燃性筛查，请核对安全类别与现场适用规范。	No flammability screening. Verify safety class and local requirements.
+超过	Exceeds
+未超过	Within
+150 g 预警线	150 g warning level
+未超	Within
+房间面积估算值	room estimate
+g。IEC 60335-2-40 初筛，须按适用版本、安装和通风条件复核。	g. IEC 60335-2-40 preliminary screen only. Verify applicable edition, installation and ventilation.
+请先求解循环。	Solve cycle first.
+请检查容积、油量、液位、并联管数和房间尺寸。	Check volumes, oil, levels, tubes and room size.
+总充注量必须为有限正数。	Total charge must be finite and positive.
+参数应为有限数值。	Use finite inputs.
+压降和辅机功率不能为负。	Pressure drops and auxiliary power cannot be negative.
+请检查绝对温度、压力、负荷、排量、转速和热容流率。	Check absolute T, P, load, displacement, speed and capacity rates.
+效率须在 (0, 1]，回热效能在 [0, 0.95]，端差须为正，过热、过冷不能为负。	Efficiency in (0,1], IHX effectiveness in [0,0.95], positive approach and nonnegative SH and SC required.
+等焓闪蒸未收敛。	Isenthalpic flash failed.
+一维极值搜索未收敛。	Scalar optimization failed.
+蒸发露点须低于临界温度。	Evaporation dew point must be subcritical.
+冷凝泡点超过临界温度，请选用跨临界气冷。	Bubble point exceeds critical T. Use the transcritical gas cooler.
+冷凝压力必须高于蒸发压力。	Condensing pressure must exceed evaporating pressure.
+冷凝器出口须为液体。	Condenser must discharge liquid.
+可用寻优压力区间为空。	No pressure range for optimization.
+没有可行压力点。	No feasible pressure.
+手动高压须高于临界压力且不超过模型上限。	High P must exceed critical P within model limits.
+混合物中压系数迭代未收敛。	Blend pressure iteration failed.
+工况已自动切换至跨临界气体冷却器。	Switched to transcritical gas cooling.
+外侧温差交叉，负荷不可实现。请调整入口温度或热容流率。	Temperature cross. Adjust external inlet temperature or capacity rate.
+压缩机应吸入干蒸气且压比大于 1。	Require dry suction vapor and pressure ratio above 1.
+压缩排气相态或熵增无效。	Invalid discharge phase or entropy increase.
+气冷出口绝压须高于临界压力。	Gas cooler outlet P must exceed critical P.
+补气压力应在蒸发与冷凝压力之间。	Injection pressure must lie between evaporating and condensing pressures.
+闪蒸罐入口须为两相。	Flash tank needs two-phase inlet.
+经济器端差不足，请降低中压、端差或补气过热度。	Insufficient economizer approach. Reduce mid P, approach or injection superheat.
+经济器分流无效。	Invalid economizer split.
+回热器热端入口温度过低。	Hot IHX inlet too cold.
+回热极限焓差无效。	Invalid limiting enthalpy difference.
+蒸发器入口压力过高。	Evaporator inlet pressure too high.
+阀后无液相或制冷量非正。	No liquid at valve outlet or nonpositive capacity.
+质量、组分或能量衡算未通过。	Mass, composition or energy imbalance.
+1  蒸发出口	1  Evap. out
+1′  回热吸气	1′  IHX suction
+2a  一级排气	2a  LP discharge
+i  补气	i  Injection
+m  中间混合	m  Mixed
+3  高压出口	3  High outlet
+5  中压节流	5  Mid valve
+3′  主路液体	3′  Main liquid
+4  蒸发入口	4  Evap. in
+内部换热温差交叉，请降低效能或提高端差。	IHX temperature cross. Reduce effectiveness or increase approach.
+压缩	Compression
+主阀	Main valve
+回热	Recovery
+二级压缩	HP compression
+中压节流	Mid valve
+闪蒸	Flash
+经济器	Economizer
+混合	Mixing
+状态点无效。	Invalid state.
+计算临界点与气液相边界…	Computing critical point and phase boundaries…
+混合物临界点为估算值，未使用估算点闭合边界。	Blend critical point estimated. Boundaries remain open.
+最低温度超出模型范围或高于临界温度。有效起点为	Minimum T outside model or above critical T. Start between
+至	and
+K 之间。	K.
+无法在起始温度找到两条饱和边界，请调整最低温度。	Cannot resolve both saturation lines. Adjust minimum T.
+计算质量等干度线…	Computing quality lines…
+计算压焓图等温线…	Computing isotherms…
+计算温熵图等压线…	Computing isobars…
+计算等熵线和等焓线…	Computing isentropes and isenthalps…
+请选择二元混合物，或先在配方页添加两种组分。	Choose a binary blend or add two components.
+所有配比均无法求解，请检查温压条件。	No valid compositions. Check T and P.
+循环相态或压缩功无效。	Invalid phase or compression work.
+无有效目标值。	No valid objective.
+请选择 2–5 种不同且 GWP 已知的纯组分。	Choose 2–5 different pure fluids with known GWP.
+循环工况、效率或约束范围无效。	Check cycle conditions, efficiency and limits.
+未找到可行配方，请检查工况或约束。	No feasible blend. Check constraints and conditions.
+压缩级流量、压比或功率异常。	Invalid stage flow, pressure ratio or power.
+双级流量或能量衡算未闭合，请检查工况。	Two-stage mass or energy imbalance.
+未找到可行的中间工况。	No feasible intermediate state.
+中间工况寻优未收敛。	Intermediate optimization failed.
+低温级冷凝温度超出耦合范围。	Low-stage condensing T outside coupled range.
+复叠换热器夹点迭代未收敛。	Cascade pinch failed to converge.
+实际压缩结果无效或排气带液。	Invalid compression or wet discharge.
+中间绝压必须位于蒸发与冷凝压力之间。	Mid P must be between evaporation and condensation.
+中冷器无法闪蒸分离或低压排气带液。	Flash separation failed or LP discharge wet.
+中冷流量比无效。	Invalid intercooling ratio.
+高压级吸气带液。	Wet HP suction.
+请检查温度、过热过冷度、制冷量及效率。	Check temperature, SH, SC, capacity and efficiency.
+复叠夹点须为正。	Cascade pinch must be positive.
+闪蒸中冷要求纯工质，混合物分离时两级组成不同。	Flash intercooling needs a pure fluid. Blend compositions differ by stage.
+吸气或冷凝出口相态无效。	Invalid suction or condenser outlet phase.
+请检查几何、流量、压力和分段数（2–2000）。	Check geometry, flow, pressure and segments (2–2000).
+当前相缺少有效的输运物性或热容。	Transport properties or capacity unavailable.
+壁面流体黏度无效。	Invalid wall viscosity.
+壁面物性不可用，请检查相区和边界温度。	Wall properties unavailable. Check phase and boundaries.
+壁面焓差积分比热无效。	Invalid integrated heat capacity.
+壁温残差未收敛，请检查工况。	Wall temperature failed to converge.
+壁面物性已限制在主体侧饱和边界，跨相段请另行校核。	Wall properties limited to saturation. Verify phase changes.
+水平二次流	Horizontal secondary flow
+顺浮升力	Aiding buoyancy
+逆浮升力	Opposing buoyancy
+浮升力预警 · {0}  Ri_max={1:G5} (z={2:G5} m)  Bo*_max={3:G5} (z={4:G5} m)。{5}	Buoyancy alert · {0} Ri_max={1:G5} (z={2:G5} m) Bo*_max={3:G5} (z={4:G5} m). {5}
+需校核混合对流。	Check mixed convection.
+顺浮升力层流化及传热恶化风险，起点 z=	Risk of laminarization and transfer degradation at z=
+当前两相状态超出关联式范围。	Two-phase state outside correlation range.
+沸腾热流密度未收敛，请检查工况。	Boiling heat flux failed to converge.
+已启用 Shah-London 矩形截面长宽比层流修正（等温周向壁）。	Shah–London rectangular laminar correction at uniform wall temperature enabled.
+小通道采用水力直径，需校核受限沸腾和干涸。	Small channels use hydraulic diameter. Verify confinement and dryout.
+局部传热系数无效。	Invalid local HTC.
+管内压力耗尽，请增大流通面积或减小流量。	Excessive pressure loss. Increase flow area or reduce flow.
+动量迭代未收敛，请增加分段数。	Momentum failed to converge. Add segments.
+微元跨越夹点，请增加分段数或调整工况。	Pinch crossed. Add segments or adjust inputs.
+需要四列数据，依次为蒸发温度、冷凝温度、流量和功率。	Enter evaporation T, condensation T, flow and power in four columns.
+样本行	Sample row
+至少需要 10 行有效工况，蒸发温度低于冷凝温度，流量与功率须为正。	At least 10 valid rows required. Evaporation T below condensation T and positive flow and power required.
+样本矩阵有零列。	Zero column in sample matrix.
+样本秩不足或病态，请增加独立的蒸发与冷凝温度组合。	Ill-conditioned or rank deficient. Add independent temperature pairs.
+系数	Coefficient
+基函数 (°C)	Basis (°C)
+请检查温度、过热度、排量及转速。	Check temperatures, SH, displacement and speed.
+预测值无效，请检查样本工作范围。	Invalid prediction. Check sample range.
+熵产计算无效，请核对外侧流体温度。	Invalid entropy generation. Check external temperature.
+熵产为负，请检查换热方向或物性。	Negative entropy generation. Check heat direction and properties.
+驱动电机	Motor
+辅机	Auxiliary
+一级压缩	LP compression
+补气混合	Injection mixing
+闪蒸分离	Flash separation
+二次节流	Second valve
+外侧出口温度低于绝对零度。	External outlet below absolute zero.
+气体冷却器	Gas cooler
+整机㶲衡算未通过。	System exergy imbalance.
+仅制冷㶲衡算未通过。	Cooling exergy imbalance.
+基准工况存在温差交叉，无法固定 UA。	Base temperature cross prevents fixed UA.
+同机型对比	Same unit
+两器 UA 未能同时匹配，请检查换热温差或机型负荷。	UA mismatch. Check temperature difference and load.
+冷热㶲效率	Exergy efficiency
+转速	Speed
+安全等级	Safety class
+工作簿缺少	Missing workbook part
+#无公式缓存	#No formula cache
+工作表列地址无效。	Invalid worksheet column.
+物性数据	Properties
+数据量超过 Excel 工作表容量或缺少表头。	Excel capacity exceeded or missing headers.
+第	Row
+行单元格文本过长。	cell text too long.
+干球温度须在 −50 至 60 °C，相对湿度须在 0 至 100%。	Dry bulb must be −50 to 60 °C. RH must be 0 to 100%.
+大气压须大于水蒸气分压。	Ambient P must exceed water partial pressure.
+逐步求解循环	Solving step
+请检查时长与时间步，允许 1 至 20000 步。	Use 1–20000 time steps.
+湿空气与蒸发器热平衡未收敛，请核对风量和工况。	Air and evaporator balance failed. Check airflow.
+请检查风量、面积、片距、排量及除霜参数。	Check airflow, area, spacing, displacement and defrost settings.
+请核对热容、漏热、温度与控制参数，步长需小于热时间常数。	Check capacity, losses, temperatures and controls. Step must be below time constant.
+计算子进程异常退出。	Worker exited unexpectedly.
+摩尔质量无效。	Invalid molar mass.
+熔化线	Melting line
+升华线	Sublimation line
+三相点估计	Estimated triple point
+干冰堵塞风险	Dry ice risk
+固相冻结风险	Freezing risk
+K，裕量	K, margin
+根未包围。	Root not bracketed.
+共沸根未收敛。	Azeotrope failed to converge.
+无气相组成。	Vapor composition unavailable.
+正共沸（最低沸点 / 最高压）	Positive azeotrope (min. T / max. P)
+负共沸（最高沸点 / 最低压）	Negative azeotrope (max. T / min. P)
+共沸区间未能确认	Azeotrope interval unconfirmed
+请检查计算库和数据目录	Check the library and data directory
+ThermoLab 启动失败	ThermoLab startup failed
+压力区间过窄。	Pressure interval too narrow.
+气液边界无效。	Invalid phase boundary.
+单相网格焓非单调。	Nonmonotonic single-phase enthalpy.
+代理插值反算未收敛。	Surrogate inverse failed.
+代理表参考态已失效。	Surrogate reference expired.
+代理表与工质不符。	Surrogate fluid mismatch.
+云图需要指定蒸发与冷凝温度。	Specify evaporating and condensing temperatures for the map.
+代理范围不足，切换原生求解	Outside surrogate range. Using native solver
+闪蒸支路要求 0 < x < 0.25。	Flash branch requires 0 < x < 0.25.
+充注不足·阀前带气	Undercharge · Vapor at inlet
+带气节流无效或蒸发器断液。	Invalid wet expansion or dry evaporator.
+带气循环能量不平衡。	Energy imbalance with vapor at inlet.
+两器须保持正夹点。	Both pinches must be positive.
+充注量雅可比矩阵奇异，请检查两器容积。	Singular charge Jacobian. Check HX volumes.
+指定总充注量须为有限正数。	Charge must be finite and positive.
+定充注量未收敛，请检查充注量、UA 和夹点。	Fixed charge did not converge. Check charge, UA and pinch.
+充注不足·储液器已排空	Undercharge · Empty receiver
+充注不足·阀前过冷消失，储液器液位下降	Undercharge · No SC, falling level
+过冷度处于 0.01 K 下限，储液器液位下降	SC at 0.01 K lower bound, falling level
+充注不足·阀前带气，0 < x < 0.25 内无收敛解，请检查充注量。	Undercharge · No solution for 0 < x < 0.25. Check charge.
+阀前过冷低于 0.01 K，处于饱和边界的数值容差带。	SC below 0.01 K within saturation tolerance.
+采用原生 EOS	Native EOS
+请核对扫描范围与点数（2–101）。	Check range and points (2–101).
+定充注量	Fixed charge
+无有效的局部输运物性。	Local transport properties unavailable.
+Cooper 关联式要求亚临界压力。	Cooper requires subcritical pressure.
+请核对板片数、几何、β (30–65°)、流量和微元数 (4–2000)。	Check plates, geometry, β (30–65°), flow and cells (4–2000).
+板换局部传热系数无效。	Invalid plate HTC.
+制冷剂侧压降过大，请增加流通截面。	Excessive drop. Increase refrigerant flow area.
+板换动量未收敛，请增加微元数。	Momentum not converged. Add cells.
+板换出口焓未闭合，请检查工况和相态。	Plate outlet enthalpy imbalance. Check phase and conditions.
+逆流温度场未收敛，请检查流量、相变区与分段数。	Counterflow not converged. Check flow, phase and segments.
+请核对风量、面积、排数、湿度、压力与入口温差。	Check airflow, area, rows, humidity, pressure and inlet ΔT.
+表面结冰，请切换到结霜与除霜模型。	Icing. Use Defrost.
+湿表面低于冰点，请校核结霜。	Wet surface below freezing. Check frost.
+微元含湿量异常，请增加分段数。	Invalid humidity. Add segments.
+盘管发生温度交叉，请检查分段和流量。	Coil temperature cross. Check flow and segments.
+所需入口焓低于饱和液焓，请增加制冷剂流量或减小风量。	Inlet h below sat. liquid. Increase refrigerant flow or reduce airflow.
+盘管冷量须大于零。	Coil cooling must be positive.
+图表目录	Chart index
+图表	Chart
+工作簿至少需要一张表。	At least one worksheet required.
+数值 / 工质	Value / fluid
+补充参数	Additional parameters
+负荷	Load
+输入功率 kW	Power kW
+1_工况与概览	1_Overview
+2_部件性能	2_Components
+3_关键状态点	3_States
+4_沿程换热分段	4_HX segments
+5_变工况扫描	5_Sweep
+制冷循环工程计算书	Cycle report
+ThermoLab    /    REFPROP     ·     工程计算书	ThermoLab / REFPROP · Engineering report
+缺少表头。	Missing headers.
+·    列	· Column
+单行过高，无法排版	Row too tall
+01    工况与概览	01    Overview
+没有报告内容。	No report content.
+多表计算书与图表	Workbook with charts
+多页 PDF 计算书	PDF report
+完整循环 CSV	Full cycle CSV
+请先计算当前构型。	Solve the current cycle first.
+基准工质	Reference fluid
+循环构型	Configuration
+计算提示	Calculation notes
+替代相对差	Drop-in difference
+请先运行计算。	Run first.
+计算摘要	Summary
+分层与浮升力	Stratification & buoyancy
+· 以入口密度液柱为压强基准	· Inlet density head reference
+模型提示	Model notes
+逐工况残差	Residuals
+评估序号	Evaluation
+可行最优分	Best feasible score
+样本与拟合	Samples & fit
+压缩级	Stage
+轴功率 kW	Shaft kW
+低压级	LP stage
+高压级	HP stage
+两级轴功率	Shaft power
+工作台	Workbench
+请选择高级工作台。	Select an advanced module.
+工程计算书	Engineering report
+中文	中文
+语言 / Language	语言 / Language
+简体中文 / English	简体中文 / English
+简体中文	简体中文
+低压 kPa	Low P kPa
+高压 kPa	High P kPa
+低压级压缩	LP comp.
+高压级压缩	HP comp.
+回热器低压侧	IHX low
+回热器高压侧	IHX high
+闪蒸补气混合	Injection
+经济器补气混合	Injection
+经济器过冷	Subcool
+节流与蒸发	Valve + evap.
+两级节流	2 valves
+阿马里洛天然气	Amarillo gas
+高级 	Adv. 
+带	with

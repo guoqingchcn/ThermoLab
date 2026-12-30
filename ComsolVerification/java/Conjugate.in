@@ -1,0 +1,248 @@
+import com.comsol.model.*;
+import com.comsol.model.util.*;
+import java.util.*;
+public class CLASSNAME {
+ static final int id=CASEID;
+ static final boolean rect=id==3,co2=id==2||id>=6,turb=id==4||id==6,plug=id==5;
+ static final boolean lead=id>=7||id==1||id==2||plug;
+ static final double upstream=id>=7?.00012:id==2?.00006:lead?.0004:0;
+ static double[] cfg={CONFIGVALUES};
+ static double[][] table={TABLEVALUES};
+ static double R=cfg[0]/2,B=cfg[1]/2,d=cfg[2],kw=cfg[3],L=cfg[4],he=cfg[5],te=cfg[6],flow=cfg[7],tin=cfg[9],area=rect?4*R*B:Math.PI*R*R,V=flow/area/cfg[10];
+ static String base="D:/Codex/REFPROP/ComsolVerification/",name="CLASSNAME";
+ static Model m;
+ static void log(String x){ModelUtil.serverLog("CV"+id+" "+x);}
+ static int[] box(String tag,int dim,double x0,double x1,double y0,double y1,double z0,double z1){
+ var s=m.component("c").selection().create(tag,"Box");s.set("entitydim",dim);s.set("condition","inside");
+ double e=1e-8;s.set("xmin",x0-e);s.set("xmax",x1+e);s.set("ymin",y0-e);s.set("ymax",y1+e);s.set("zmin",z0-e);s.set("zmax",z1+e);
+ int[] a=s.entities();log(tag+" "+Arrays.toString(a));if(a.length==0)throw new IllegalArgumentException(tag);return a;
+ }
+ static void dist(String tag,int[] edges,int count,double ratio){
+ var f=m.component("c").mesh("mesh").feature("rim").create(tag,"Distribution");
+ f.selection().set(edges);
+ if(ratio==1){f.set("numelem",count);return;}
+ double[] nodes=new double[count+1];
+ for(int index=0;index<count;index++)nodes[index+1]=nodes[index]+Math.pow(ratio,index/(count-1.0));
+ for(int index=1;index<=count;index++)nodes[index]/=nodes[count];
+ f.set("type","explicit");f.set("explicit",nodes);
+ }
+ static void coupled(){
+ var sol=m.sol().create("sol1");sol.study("study");sol.attach("study");
+ var step=sol.create("st1","StudyStep");step.set("study","study");step.set("studystep","stat");
+ var v=sol.create("v1","Variables");v.set("control","stat");
+ var t=sol.create("s1","Stationary");t.set("control","stat");t.set("stol",co2?1e-5:1e-6);
+ var f=t.create("fc1","FullyCoupled");f.set("maxiter",35);f.set("dtech","auto");t.feature().remove("fcDef");
+ if(co2){var a=t.create("p1","Parametric");a.set("pname",new String[]{"loadfac"});a.set("plistarr",new String[]{id>=7?"0 0.5 0.8 1":id==6?"0 0.4 0.75 0.97 1":"0 0.35 0.65 0.8 0.9 0.95 1"});a.set("punit",new String[]{""});a.set("pcontinuationmode","manual");a.set("pcontinuation","loadfac");}
+ sol.runAll();
+ }
+ static void solve(int fine)throws Exception{
+ m=ModelUtil.create("Model");m.component().create("c",true);var c=m.component("c");
+ String[] fn={"denf","cpf","muf","kf","hf"};
+ String[] unit={"kg/m^3","J/(kg*K)","Pa*s","W/(m*K)","J/kg"};
+ for(int i=0;i<5;i++){
+ var f=m.func().create("f"+i,"Interpolation");f.set("funcname",fn[i]);f.set("source","table");f.set("interp",co2?"piecewisecubic":"linear");
+ String[][] data=new String[table.length][2];
+ for(int j=0;j<data.length;j++){data[j][0]="" +table[j][0];data[j][1]="" +table[j][i+1];}
+ f.set("table",data);f.set("argunit","K");f.set("fununit",unit[i]);}
+ m.param().set("loadfac","1");m.param().set("Tb0",tin+"[K]");m.param().set("Text0",te+"[K]");m.param().set("href",he+"[W/(m^2*K)]");
+ m.param().set("pbase",cfg[8]+"[Pa]");m.param().set("cvRadius",R+"[m]");m.param().set("cvSpeed",V+"[m/s]");
+ var g=c.geom().create("g",rect?3:2);if(rect)g.geomRep("comsol");else g.axisymmetric(true);
+ m.label(name+" RUNIDENTIFIER");m.param().set("run_id","1","RUNIDENTIFIER");
+ if(lead){
+ var extension=g.create("extension","Rectangle");
+ extension.set("size",new double[]{R,upstream});extension.set("pos",new double[]{0,-upstream});
+ }
+ for(int i=0;i<2;i++)for(int j=0;j<(rect?2:1);j++){
+ var a=g.create("a"+i+j,rect?"Block":"Rectangle");a.set("size",rect?new double[]{i==0?R:d,j==0?B:d,L}:new double[]{i==0?R:d,L});
+ a.set("pos",rect?new double[]{i*R,j*B,0}:new double[]{i*R,0});}g.run();
+ int[] fd={1},inlet={2},outlet={3},outer={7},sym={};
+ if(lead){fd=new int[]{1,2};outlet=new int[]{5};outer=new int[]{10};}
+ if(rect){
+ fd=box("liquid",3,0,R,0,B,0,L);inlet=box("entry",2,0,R,0,B,0,0);outlet=box("exit",2,0,R,0,B,L,L);
+ int[] a=box("east",2,R+d,R+d,0,B+d,0,L),b=box("top",2,0,R+d,B+d,B+d,0,L);
+ outer=join(a,b);sym=join(box("xs",2,0,0,0,B,0,L),box("ys",2,0,R,0,0,0,L));
+ }
+ var solid=c.material().create("solid","Common");solid.selection().all();
+ var wall=solid.propertyGroup("def");wall.set("density","8500[kg/m^3]");wall.set("heatcapacity","400[J/kg/K]");wall.set("thermalconductivity",kw+"[W/(m*K)]");
+ var fluid=c.material().create("fluid","Common");fluid.selection().set(fd);
+ var mat=fluid.propertyGroup("def");mat.set("density","denf(T)");mat.set("dynamicviscosity","muf(T)");mat.set("heatcapacity","cpf(T)");mat.set("thermalconductivity","kf(T)");mat.set("ratioofspecificheat","1");
+ var s=c.physics().create("spf",turb?"TurbulentFlowkeps":"LaminarFlow","g");s.selection().set(fd);
+ if(id==7){
+ var gravity=s.create("gravity","VolumeForce",2);gravity.selection().set(fd);
+ gravity.set("F",new String[]{"0","0","9.80665[m/s^2]*(denf(T)-denf(Tb0))"});
+ }
+ var pm=s.prop("PhysicalModelProperty");pm.set("Compressibility","WeaklyCompressible");pm.set("pref","pbase");
+ s.prop("ShapeProperty").set("order_fluid",2);
+ if(!turb)s.prop("ConsistentStabilization").set("CrosswindDiffusion",false);
+ 
+ if(!rect)s.feature("init1").set("u_init",new String[]{"0","0",turb?"cvSpeed":"2*cvSpeed*(1-(r/cvRadius)^2)"});
+ if(rect)s.create("sym","Symmetry",2).selection().set(sym);
+ int bd=rect?2:1;
+ if(id==6){s.feature("init1").set("k_init","0.004[m^2/s^2]");s.feature("init1").set("ep_init","0.04[m^2/s^3]");}
+ if(!turb){var ap=s.prop("AdvancedSettingProperty");ap.set("PseudoTimeSetting","Off");}
+ var in=s.create("in","InletBoundary",bd);in.selection().set(inlet);
+ if(rect||turb){in.set("BoundaryCondition","FullyDevelopedFlow");in.set("Uavfdf","cvSpeed");}
+ else in.set("U0in",plug?"cvSpeed":"2*cvSpeed*(1-(r/cvRadius)^2)");
+ s.create("out","OutletBoundary",bd).selection().set(outlet);
+ var h=c.physics().create("ht","HeatTransfer","g");h.create("fl","FluidHeatTransferModel",bd+1).selection().set(fd);
+ h.prop("ConsistentStabilization").set("heatCrosswindDiffusion",false);
+ h.feature("init1").set("Tinit","Tb0");h.create("ti","HeatFluxBoundary",bd).selection().set(inlet);h.feature("ti").set("q0_input","w*denf(T)*(hf(Tb0)-hf(T))");
+ h.create("out","ConvectiveOutflow",bd).selection().set(outlet);
+ var q=h.create("q","HeatFluxBoundary",bd);q.selection().set(outer);q.set("q0_input","href*(Tb0+loadfac*(Text0-Tb0)-T)");
+ var n=c.multiphysics().create("nitf","NonIsothermalFlow",bd+1);n.set("includeViscousDissipation",false);
+ var mesh=c.mesh().create("mesh");var rim=mesh.create("rim","Edge");var map=mesh.create("map","Map");
+ int across=id>=7?(fine==0?32:48):id==6?(fine==0?18:28):rect?(fine==0?6:8):plug?(fine==0?52:78):(fine==0?18:30);
+ if(!rect){
+ if(lead)rim.selection().set(1,2,3,4,5,8);else rim.selection().set(1,2,3,5);
+ dist("fluid",new int[]{2},across,turb?4:12.5);
+ if(lead){
+ dist("thermalentry",new int[]{4},across,.08);
+ dist("upstream",new int[]{1},plug?(fine==0?24:36):(fine==0?12:20),1);
+ }
+ dist("exitflow",new int[]{lead?5:3},across,turb?.25:.08);
+ dist("wall",new int[]{lead?8:5},fine==0?3:5,1);
+ dist("length",new int[]{lead?3:1},id>=7?(fine==0?150:240):id>=6?(fine==0?106:166):(fine==0?100:160),id==6?90:id>=7?55:900);
+ }else{
+ int[] oppX=box("oppX",1,0,R,B,B,0,0),oppY=box("oppY",1,R,R,0,B,0,0);
+ rim.selection().set(join(join(box("rfront",1,0,R+d,0,0,0,0),box("tfront",1,0,0,0,B+d,0,0)),join(oppX,oppY)));
+ map.selection().geom("g",2);map.selection().set(box("front",2,0,R+d,0,B+d,0,0));
+ dist("fluidx",box("ex",1,0,R,0,0,0,0),fine==0?6:8,.25);
+ dist("fluidy",box("ey",1,0,0,0,B,0,0),fine==0?5:7,4);
+ dist("topfluid",oppX,fine==0?6:8,4);
+ dist("sidefluid",oppY,fine==0?5:7,.25);
+ dist("wx",box("ewx",1,R,R+d,0,0,0,0),fine==0?2:3,1);
+ dist("wy",box("ewy",1,0,0,B,B+d,0,0),fine==0?2:3,1);
+ var sw=mesh.create("sw","Sweep");var ax=sw.create("ax","Distribution");ax.set("type","predefined");ax.set("elemratio",180);ax.set("method","geometric");ax.set("elemcount",fine==0?33:49);
+ }
+ mesh.run();
+ double[][] vv=mesh.getVertex();double minR=R,minZ=L,minY=B;
+ for(int k=0;k<vv[0].length;k++){
+ double gap=R-vv[0][k];if(gap>1e-10)minR=Math.min(minR,gap);
+ if(rect&&B-vv[1][k]>1e-10)minY=Math.min(minY,B-vv[1][k]);
+ if(vv[vv.length-1][k]>1e-10)minZ=Math.min(minZ,vv[vv.length-1][k]);
+ }
+ log("first layers "+minR+" "+minZ+" "+minY);
+ double[] radii=new double[100];int num=0;
+ for(int index=0;index<vv[0].length;index++)if(vv[1][index]==0&&(!rect||vv[2][index]==0)&&num<100)radii[num++]=vv[0][index];
+ log("radii "+Arrays.toString(Arrays.copyOf(radii,num)));
+ if(minR>=.85*R/across||rect&&minY>=.85*B/(fine==0?5:7))throw new IllegalStateException("Near-wall grading missing");
+ int ne=mesh.getNumElem(rect?"hex":"quad");log("mesh "+ne);
+ var st=m.study().create("study");var stat=st.create("stat","Stationary");stat.set("stol",id==6?"0.00085":turb?"0.00005":id==2?"1e-5":"1e-6");stat.set("usestol",true);
+ if(co2){stat.set("useparam",true);stat.set("pname",new String[]{"loadfac"});stat.set("plistarr",new String[]{id>=7?"0 0.5 0.8 1":id==6?"0 0.4 0.75 0.97 1":"0 0.35 0.65 0.8 0.9 0.95 1"});stat.set("punit",new String[]{""});}
+ long start=System.currentTimeMillis();if(id==6){
+ st.createAutoSequences("sol");
+ var sg=m.sol("sol1").feature("s1").feature("se1");
+ // Keep mass and enthalpy in the same Newton block.
+ sg.feature("ss1").set("segvar",new String[]{"c_p","c_u","c_spf_in_Pinlfdf","c_T","c_nitf_TWall_d","c_nitf_TWall_u"});
+ sg.feature().remove("ss2");
+ sg.feature("ss3").set("subdamp",0.33);
+ sg.feature("ss3").set("subiter",2);
+ m.sol("sol1").runAll();
+ }else if(turb)st.run();else coupled();double sec=(System.currentTimeMillis()-start)/1000.;
+ log("solved "+sec);
+ extract(fine,ne,sec);
+ if(fine>0){
+ for(String quantity:new String[]{"T","spf.U","p"}){
+ var group=m.result().create("field"+quantity.replace(".",""),rect?"PlotGroup3D":"PlotGroup2D");
+ group.label(quantity.equals("T")?"Temperature (K)":quantity.equals("p")?"Gauge pressure (Pa)":"Speed (m/s)");
+ group.create("view1",rect?"Slice":"Surface").set("expr",quantity);
+ }
+ m.save(base+"jobs/"+name+".mph");
+ }
+ ModelUtil.remove("Model");
+ }
+ static int[] join(int[] a,int[] b){int[] v=Arrays.copyOf(a,a.length+b.length);System.arraycopy(b,0,v,a.length,b.length);return v;}
+ static double[][] fields(String tag,double[][] coord,String... expr){
+ var f=m.result().numerical().create(tag,"Interp");f.set("expr",expr);f.set("coord",coord);
+ double[][][] vals=f.getData();double[][] out=new double[expr.length][];
+ for(int k=0;k<expr.length;k++)out[k]=vals[k][vals[k].length-1];
+ m.result().numerical().remove(tag);return out;
+ }
+ static double inverse(double h){
+ for(int i=1;i<table.length;i++)if(h<=table[i][5])return table[i-1][0]+.2*(h-table[i-1][5])/(table[i][5]-table[i-1][5]);
+ throw new IllegalStateException("Enthalpy range");
+ }
+ // Native quarter section (3D) or meridional plane (2D).
+ static void exportPlane(){
+ int nx=rect?100:80,ny=rect?60:200,dim=rect?3:2;
+ double[][] pts=new double[dim][(nx+1)*(ny+1)];
+ for(int j=0;j<=ny;j++)for(int i=0;i<=nx;i++){
+ int k=j*(nx+1)+i;
+ pts[0][k]=rect?(R+d)*i/nx:i<=64?R*i/64:R+d*(i-64)/16;
+ pts[1][k]=(rect?B+d:L)*j/ny;
+ if(rect)pts[2][k]=L/2;
+ // Interp can select either material on an interface. Use a fluid-side limit.
+ if(Math.abs(pts[0][k]-R)<1e-12)pts[0][k]=R-1e-10;
+ if(rect&&Math.abs(pts[1][k]-B)<1e-12)pts[1][k]=B-1e-10;
+ }
+ double[][] vals=fields("plane",pts,"T","if(isdefined(w),spf.U,0)","if(isdefined(w),denf(T),8500[kg/m^3])","if(isdefined(w),w,0)");
+ for(int j=0;j<=ny;j++){
+ StringBuilder line=new StringBuilder("FIELD ");
+ for(int i=0;i<=nx;i++){
+ int k=j*(nx+1)+i;
+ boolean liquid=pts[0][k]<=R+1e-12&&(!rect||pts[1][k]<=B+1e-12);
+ if(i>0)line.append(';');
+ line.append(pts[0][k]+","+pts[1][k]+","+(rect?L/2:pts[1][k])+","+vals[0][k]+","+vals[1][k]+","+vals[2][k]+","+vals[3][k]+","+(liquid?"fluid":"solid"));
+ }
+ log(line.toString());
+ }
+ }
+ static void extract(int fine,int ne,double sec)throws Exception{
+ if(fine>0)exportPlane();
+ int nz=100,nx=rect?64:512,ny=rect?48:1,nxy=nx*ny,ns=rect?64:1,nd=rect?3:2;
+ double[][] x=new double[nd][(nz+1)*nxy],iw=new double[nd][(nz+1)*ns*(rect?2:1)];
+ for(int k=0;k<=nz;k++){
+ for(int i=0;i<nxy;i++){
+ int j=k*nxy+i;x[0][j]=R*((i%nx)+.5)/nx;
+ if(rect)x[1][j]=B*((i/nx)+.5)/ny;
+ x[nd-1][j]=L*k/nz;
+ }
+ for(int i=0;i<ns;i++){
+ int j=k*ns+i;iw[0][j]=turb?R+1e-9:R;iw[nd-1][j]=L*k/nz;
+ if(rect){iw[1][j]=B*(i+.5)/ns;j+=(nz+1)*ns;iw[0][j]=R*(i+.5)/ns;iw[1][j]=B;iw[2][j]=L*k/nz;}
+ }}
+ double[][] v=fields("cvx",x,"denf(T)*w","denf(T)*w*hf(T)","denf(T)*w*cpf(T)","denf(T)*w*cpf(T)*T","p","denf(T)*w*w","T");
+ double supplyMass=0,supplyH=0,supplyP=0;
+ if(lead){
+ double[][] entry=new double[2][nx];System.arraycopy(x[0],0,entry[0],0,nx);
+ Arrays.fill(entry[1],-upstream);
+ double[][] supply=fields("supply",entry,"denf(T)*w","denf(T)*w*hf(T)","p");
+ for(int index=0;index<nx;index++){
+ double da=2*Math.PI*x[0][index]*R/nx;
+ supplyMass+=supply[0][index]*da;supplyH+=supply[1][index]*da;supplyP+=supply[2][index]*da/area;
+ }
+ }
+ double[] wt=fields("cvw",iw,"T")[0];
+ double[] heatFlux=new double[nz+1];
+ if(!rect&&!turb){
+ double step=R*0.00025;
+ Arrays.fill(iw[0],R-step);double[] inner=fields("inner",iw,"T","kf(T)")[0];
+ Arrays.fill(iw[0],R-2*step);double[] inner2=fields("inner2",iw,"T")[0];
+ Arrays.fill(iw[0],R);double[] conductivity=fields("kWall",iw,"kf(T)")[0];
+ for(int k=0;k<=nz;k++)heatFlux[k]=conductivity[k]*(4*inner[k]-3*wt[k]-inner2[k])/(2*step);
+ }
+ double Q=0;
+ int n=rect?400:4096,side=rect?24:1;
+ double[][] xo=new double[nd][n*side*(rect?2:1)];
+ for(int k=0;k<n;k++)for(int i=0;i<side;i++){
+ int j=k*side+i;xo[0][j]=R+d;xo[nd-1][j]=L*(k+.5)/n;
+ if(rect){xo[1][j]=(B+d)*(i+.5)/side;j+=n*side;xo[0][j]=(R+d)*(i+.5)/side;xo[1][j]=B+d;xo[2][j]=L*(k+.5)/n;}
+ }
+ double[] ot=fields("cvo",xo,"T")[0];
+ for(int j=0;j<ot.length;j++)Q+=he*(ot[j]-te)*L/n/side*(rect?4*(j<n*side?B+d:R+d):2*Math.PI*(R+d));
+ for(int k=0;k<=nz;k++){
+ double mass=0,H=0,C=0,CT=0,p=0,M=0,tw=0,tmin=1e6,tmax=0;
+ for(int i=0;i<nxy;i++){
+ int j=k*nxy+i;double da=rect?area/nxy:2*Math.PI*x[0][j]*R/nx;
+ mass+=v[0][j]*da;H+=v[1][j]*da;C+=v[2][j]*da;CT+=v[3][j]*da;p+=v[4][j]*da/area;M+=v[5][j]*da;
+ tmin=Math.min(tmin,v[6][j]);tmax=Math.max(tmax,v[6][j]);}
+ for(int i=0;i<ns;i++){int j=k*ns+i;tw+=(rect?(B*wt[j]+R*wt[j+(nz+1)*ns])/(B+R):wt[j])/ns;}
+ if(k==0&&!lead){supplyMass=mass;supplyH=H;supplyP=p;}
+ log("ROW "+fine+","+ne+","+sec+","+L*k/nz+","+mass+","+H+","+CT/C+","+inverse(H/mass)+","+p+","+tw+","+Q+","+M+","+tmin+","+tmax+","+(-upstream)+","+supplyMass+","+supplyH+","+supplyP+","+inverse(supplyH/supplyMass)+","+(rect||turb?"":Double.toString(heatFlux[k])));
+ }
+ }
+ public static void main(String[] args)throws Exception{
+ try{solve(0);solve(1);log("DONE");}
+ catch(Throwable e){log(e.toString());for(var x:e.getStackTrace())if(x.toString().contains(name))log(x.toString());throw e;}
+ }
+}

@@ -1,0 +1,35 @@
+# Windows / IDE / OS
+Thumbs.db
+Desktop.ini
+*.lnk
+*.suo
+*.user
+.vs/
+.vscode/
+
+# Build outputs, test artifacts & local user settings
+ThermoLab10/bin/
+ThermoLab10/verify/
+ComsolVerification/bin/
+ComsolVerification/__pycache__/
+*.exe
+*.dll
+*.pdb
+*.class
+*.settings.xml
+*.log
+
+# Large COMSOL binary models, solver caches & archives
+*.mph
+*.mphbin
+ComsolVerification/archive/
+ComsolVerification/jobs/
+ComsolVerification/logs/
+ComsolVerification/mph/
+ComsolVerification/results/extended/*.mph
+ComsolVerification/results/extended/*.csv
+
+# NIST REFPROP commercial runtime files (never commit)
+*.FLD
+*.MIX
+REFPRP*.DLL
