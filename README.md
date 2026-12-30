@@ -2,40 +2,43 @@
   <img src="assets/icons/ThermoLab_Light.png" alt="ThermoLab 0.1.0" width="112" />
 </p>
 
-<h1 align="center">ThermoLab 0.1.0</h1>
+<h1 align="center">ThermoLab</h1>
 
 <p align="center">
-  <strong>Thermophysical Property, Thermodynamic Cycle, and Conjugate Heat Transfer Engineering Workbench</strong><br/>
-  基于 NIST REFPROP 多参数状态方程的热物性计算、热力学循环仿真与流固共轭传热一维分布参数求解平台
+  <strong>An Open-Source Engineering Workbench for Multi-Parameter Thermophysical Properties, Thermodynamic Cycle Simulation, and Conjugate Heat Transfer Modeling</strong>
+</p>
+
+<p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README_CN.md">简体中文</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Version-0.1.0-1D4ED8?style=flat-square" alt="Version 0.1.0" />
   <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20.NET%204.x-0F172A?style=flat-square" alt="Windows x64" />
-  <img src="https://img.shields.io/badge/EOS%20Kernel-NIST%20REFPROP%2010.0-0E7490?style=flat-square" alt="NIST REFPROP 10.0" />
-  <img src="https://img.shields.io/badge/FEM%20Verification-COMSOL%208%20Benchmarks%20PASS-15803D?style=flat-square" alt="COMSOL Verified" />
+  <img src="https://img.shields.io/badge/EoS%20Backend-NIST%20REFPROP%2010.0-0E7490?style=flat-square" alt="NIST REFPROP 10.0" />
+  <img src="https://img.shields.io/badge/FEM%20Verification-8%20Benchmarks%20PASS-15803D?style=flat-square" alt="FEM Verified" />
 </p>
 
 ---
 
 ## 1. Abstract & Scientific Motivation
 
-Accurate modeling of vapor-compression refrigeration cycles, transcritical $\mathrm{CO_2}$ systems, and compact conjugate heat exchangers requires tight coupling between high-precision multi-parameter Helmholtz equations of state (EoS) and reduced-order transport solvers. Near the pseudocritical temperature ($T \approx T_{\mathrm{pc}}$) of supercritical fluids, sharp radial variations in isobaric heat capacity $c_p(T,p)$, density $\rho(T,p)$, and dynamic viscosity $\mu(T,p)$ invalidate conventional constant-property one-dimensional (1D) heat-transfer correlations and can induce buoyancy-driven radial velocity distortion (M-shaped velocity profiles).
+Accurate modeling of vapor-compression refrigeration cycles, transcritical $\mathrm{CO_2}$ systems, and compact conjugate heat exchangers requires tight coupling between high-accuracy multi-parameter Helmholtz equations of state (EoS) and reduced-order transport solvers. Near the pseudocritical temperature ($T \approx T_{\mathrm{pc}}$) of supercritical fluids, pronounced radial gradients in isobaric heat capacity $c_p(T,p)$, density $\rho(T,p)$, and dynamic viscosity $\mu(T,p)$ invalidate constant-property one-dimensional (1D) heat-transfer correlations and can induce buoyancy-driven radial velocity distortion (M-shaped velocity profiles).
 
-**ThermoLab 0.1.0** provides a unified desktop engineering workbench and numerical verification suite integrating:
+**ThermoLab (v0.1.0)** provides a unified desktop scientific workbench and numerical cross-validation suite comprising:
 
-1. **Direct Multi-Parameter EoS Evaluation & Accelerated Surrogates**: Native P/Invoke coupling to NIST REFPROP (`REFPRP64.DLL`) with bicubic Hermite / tensor-spline property caching and automatic fallback in the near-critical region.
-2. **Modular Thermodynamic Cycle & Process Network Solvers**: Single-stage, internal heat exchanger (IHX), two-stage intercooled, cascade, transcritical $\mathrm{CO_2}$, charge-driven inventory (multiple void-fraction closures), frost/defrost transient, and free-topology flowsheet (PFD) solvers with exergy destruction analysis.
-3. **1D Distributed-Parameter Conjugate Heat Exchanger Solvers**: Axial finite-volume marching incorporating wall radial conduction, Shah–London aspect-ratio closures for non-circular microchannels, and radial property-stratification / buoyancy corrections for supercritical $\mathrm{CO_2}$.
-4. **Independent 2D/3D Conjugate FEM Cross-Validation**: Eight fully converged COMSOL Multiphysics laminar, turbulent ($k\text{–}\varepsilon$), 3D microchannel, and supercritical buoyancy benchmark cases sharing identical REFPROP 10.0 property tables, accompanied by publication-grade figures, a 21-page validation monograph, and LaTeX `booktabs` data tables.
+1. **Multi-Parameter EoS Evaluation & Accelerated Surrogates**: Native P/Invoke coupling to NIST REFPROP (`REFPRP64.DLL`) with dynamic installation-path resolution, bicubic Hermite / tensor-spline property caching, and automatic fallback in the near-critical region.
+2. **Modular Thermodynamic Cycle & Process Flowsheet Solvers**: Single-stage, internal heat exchanger (IHX), two-stage intercooled, cascade, transcritical $\mathrm{CO_2}$, charge-driven inventory (multiple void-fraction closures), frost/defrost transient, and free-topology process flowsheet (PFD) solvers with second-law exergy destruction accounting.
+3. **1D Distributed-Parameter Conjugate Heat Exchanger Solvers**: Axial finite-volume marching incorporating radial wall conduction, Shah–London aspect-ratio closures for non-circular microchannels, and radial property-stratification / buoyancy corrections for supercritical $\mathrm{CO_2}$.
+4. **Independent 2D/3D Conjugate FEM Cross-Validation**: Eight fully converged COMSOL Multiphysics laminar, turbulent ($k\text{–}\varepsilon$), 3D rectangular microchannel, and supercritical buoyancy benchmark cases sharing identical NIST REFPROP 10.0 property tables, accompanied by publication-grade figures, a 21-page validation monograph, and LaTeX `booktabs` data tables.
 
 ---
 
-## 2. Governing Formulations & Numerical Methods
+## 2. Governing Formulations & Numerical Closures
 
 ### 2.1 One-Dimensional Conjugate Heat Transfer Conservation
 
-Along an axial control volume $\Delta z$ of a fluid channel with hydraulic diameter $D_h = 4A_c / P_w$, wetted perimeter $P_w$, and solid metal wall (thermal conductivity $k_w$, inner/outer radii $r_i, r_o$), the steady distributed-parameter balance equations are discretized as:
+Along an axial control volume $\Delta z$ of a channel with hydraulic diameter $D_h = 4A_c / P_w$, wetted perimeter $P_w$, and solid wall (thermal conductivity $k_w$, inner/outer radii $r_i, r_o$), the steady distributed-parameter conservation equations are discretized as:
 
 $$\dot{m} = \rho u_m A_c = \text{const.}$$
 
@@ -43,12 +46,12 @@ $$-\frac{\mathrm{d}p}{\mathrm{d}z} = \underbrace{f \frac{\rho u_m^2}{2 D_h}}_{\t
 
 $$\dot{m}\frac{\mathrm{d}h}{\mathrm{d}z} = -q''_w P_w, \qquad q''_w = \frac{T_b - T_\infty}{R''_{\mathrm{conv,i}} + R''_{\mathrm{wall}} + R''_{\mathrm{conv,o}}}$$
 
-where the cylindrical wall radial conduction resistance per unit inner area is $R''_{\mathrm{wall}} = \frac{r_i}{k_w}\ln\!\left(\frac{r_o}{r_i}\right)$.
+where the cylindrical wall radial conduction resistance per unit inner surface area is $R''_{\mathrm{wall}} = \frac{r_i}{k_w}\ln\!\left(\frac{r_o}{r_i}\right)$.
 
 ### 2.2 Non-Circular Microchannel & Supercritical Closures
 
-- **Rectangular Microchannel Aspect-Ratio Closure (Shah & London, 1978)**: For laminar flow in rectangular ducts of aspect ratio $\alpha^* = H / W \in (0, 1]$, the Poiseuille number $\mathrm{Po} = f\mathrm{Re}$ and fully developed Nusselt number $\mathrm{Nu}_{\mathrm{fd}}(\alpha^*)$ replace circular-tube baselines ($f\mathrm{Re}=64$, $\mathrm{Nu}=3.66/4.36$).
-- **Supercritical Radial Property Stratification & Buoyancy Correction**: Across the pseudocritical region ($p = 9.0\text{ MPa}$, $T_{\mathrm{pc}} = 313.15\text{ K}$ for $\mathrm{CO_2}$, where $c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$), bulk-to-wall property ratios $\left(\bar{c}_p / c_{p,b}\right)^n$, $\left(\rho_w / \rho_b\right)^m$, and the buoyancy parameter $\mathrm{Bo}^* = \mathrm{Gr}^* / (\mathrm{Re}^{3.425}\mathrm{Pr}^{0.8})$ correct both heat-transfer enhancement/deterioration and near-wall density-driven pressure recovery.
+- **Rectangular Microchannel Aspect-Ratio Closure (Shah & London, 1978)**: For laminar flow in rectangular ducts of aspect ratio $\alpha^* = H / W \in (0, 1]$, aspect-ratio-dependent Poiseuille numbers $\mathrm{Po}(\alpha^*) = f\mathrm{Re}$ and fully developed Nusselt numbers $\mathrm{Nu}_{\mathrm{fd}}(\alpha^*)$ replace circular-tube baselines.
+- **Supercritical Radial Property Stratification & Buoyancy Correction**: Across the pseudocritical region ($p = 9.0\text{ MPa}$, $T_{\mathrm{pc}} = 313.15\text{ K}$ for $\mathrm{CO_2}$, with $c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$), bulk-to-wall property ratios $\left(\bar{c}_p / c_{p,b}\right)^n$, $\left(\rho_w / \rho_b\right)^m$, and the buoyancy parameter $\mathrm{Bo}^* = \mathrm{Gr}^* / (\mathrm{Re}^{3.425}\mathrm{Pr}^{0.8})$ account for radial property stratification and buoyancy-assisted flow distortion.
 
 <p align="center">
   <img src="ComsolVerification/results/CO2_REFPROP.png" alt="Supercritical CO2 Thermophysical Properties at 9.0 MPa" width="82%" />
@@ -56,23 +59,23 @@ where the cylindrical wall radial conduction resistance per unit inner area is $
   <em>Figure 1. Isobaric specific heat capacity c<sub>p</sub> and density &rho; of supercritical CO<sub>2</sub> at p = 9.0 MPa across the pseudocritical peak (T<sub>pc</sub> = 313.15 K, NIST REFPROP 10.0).</em>
 </p>
 
-### 2.3 Cycle Thermodynamics & Second-Law Exergy Accounting
+### 2.3 Second-Law Exergy Accounting
 
-Component-level irreversibility and cycle second-law efficiency are evaluated consistently from the dead-state enthalpy $h_0$ and entropy $s_0$ at $(T_0, p_0)$:
+Component-level irreversibility and cycle exergy efficiency are evaluated consistently relative to the dead state $(T_0, p_0)$ with specific enthalpy $h_0$ and entropy $s_0$:
 
 $$e_x = (h - h_0) - T_0(s - s_0), \qquad \dot{E}_{D,k} = T_0 \dot{S}_{\mathrm{gen},k} \ge 0$$
 
 ---
 
-## 3. Cross-Validation Against 2D/3D Conjugate FEM (COMSOL)
+## 3. Cross-Validation Against 2D/3D Conjugate FEM
 
-To quantify reduced-order modeling fidelity independently of empirical literature scatter, **8 conjugate fluid–solid benchmark cases** were solved in COMSOL Multiphysics (Weakly Compressible Non-Isothermal Flow + Conjugate Solid Heat Transfer) on both **Standard** and **Refined** finite-element meshes using identical NIST REFPROP 10.0 property tables ($\Delta T = 0.2\text{ K}$).
+To evaluate reduced-order model fidelity independently of empirical scatter, **8 conjugate fluid–solid benchmark cases** were solved in COMSOL Multiphysics (Weakly Compressible Non-Isothermal Flow + Conjugate Solid Heat Transfer) on both **Standard** and **Refined** meshes using identical NIST REFPROP 10.0 property tables ($\Delta T = 0.2\text{ K}$).
 
 ### 3.1 Grid Independence & Global Conservation
 
-All refined FEM reference solutions satisfy strict numerical conservation and mesh-independence tolerances:
-- Global mass imbalance: $\varepsilon_{\dot{m}} \in [0.0009\%,\; 0.0475\%]$ (all $< 0.05\%$)
-- Global energy imbalance: $\varepsilon_E \in [0.0135\%,\; 0.2247\%]$ (all $< 0.25\%$)
+All refined FEM reference solutions satisfy strict conservation and mesh-independence criteria:
+- Global mass imbalance: $\varepsilon_{\dot{m}} \in [0.0009\%,\; 0.0475\%]$ ($< 0.05\%$)
+- Global energy imbalance: $\varepsilon_E \in [0.0135\%,\; 0.2247\%]$ ($< 0.25\%$)
 - Mesh-refinement sensitivity (Standard vs. Refined, $> 2.4\times$ elements): $\Delta_{\mathrm{grid}} Q \le 0.0891\%$, $\Delta_{\mathrm{grid}} \Delta p \le 0.2015\%$
 
 ### 3.2 Overall Quantitative Comparison (Refined FEM Reference)
@@ -119,6 +122,7 @@ Relative deviation is defined as $\delta_X = 100 \times (X_{\mathrm{1D}} / X_{\m
 
 ### 3.4 Publication-Ready Verification Artifacts
 
+- **Detailed FEM Methodology**: [ComsolVerification/README_EN.md](ComsolVerification/README_EN.md) · [简体中文](ComsolVerification/README.md)
 - **21-Page Validation Monograph (PDF, Three-Line `booktabs` Tables & Vector Figures)**: [COMSOL_Validation_Report.pdf](ComsolVerification/results/COMSOL_Validation_Report.pdf)
 - **LaTeX Manuscript Tables (`\usepackage{booktabs}`)**: [academic_tables.tex](ComsolVerification/results/tables/academic_tables.tex)
 - **Standardized SI CSV Datasets**: [Table1_Overall_Validation.csv](ComsolVerification/results/tables/Table1_Overall_Validation.csv) · [Table2_Grid_Independence.csv](ComsolVerification/results/tables/Table2_Grid_Independence.csv) · [Table3_Operating_Conditions.csv](ComsolVerification/results/tables/Table3_Operating_Conditions.csv)
@@ -131,35 +135,40 @@ Relative deviation is defined as $\delta_X = 100 \times (X_{\mathrm{1D}} / X_{\m
 
 ```text
 ThermoLab/
-├── ThermoLab10/                   # ThermoLab 0.1.0 C# (.NET Framework 4.x) source tree
-│   ├── RefpropNative.cs           # P/Invoke bridge to NIST REFPROP (REFPRP64.DLL)
-│   ├── PropertyTableCache.cs      # Bicubic spline & Hermite surrogate with critical fallback
+├── README.md / README_CN.md        # Bilingual repository overview (EN / ZH)
+├── ThermoLab10/                    # ThermoLab 0.1.0 C# (.NET Framework 4.x) application source
+│   ├── README.md / README_CN.md    # Bilingual solver architecture & module reference
+│   ├── RefpropNative.cs            # Dynamic P/Invoke bridge to NIST REFPROP (REFPRP64.DLL)
+│   ├── PropertyTableCache.cs       # Bicubic spline & Hermite surrogate with critical fallback
 │   ├── Cycle.cs / AdvancedCycle.cs / CascadeAndTwoStage.cs
 │   ├── ChargeDrivenCycle.cs / ChargeEstimator.cs / FrostAndTransient.cs
 │   ├── DetailedComponents.cs / PlateAndWetCoil.cs / FlowsheetNetwork.cs
 │   ├── ModernUi.cs / Workbench.cs / SettingsCenter.cs / FlowsheetDesigner.cs
-│   ├── AssemblyInfo.cs            # Version 0.1.0.0 PE metadata
-│   ├── assets/                    # Embedded multi-resolution ICO & top-bar PNG
-│   └── build.bat                  # Zero-dependency csc.exe build & test driver
-├── ComsolVerification/            # Independent FEM cross-validation & academic publishing pipeline
-│   ├── java/                      # COMSOL API Java model sources (8 cases + extended study)
-│   ├── fieldplots.py              # Publication-grade PDF/SVG vector plot & contour engine
-│   ├── report.py                  # 21-page monograph, booktabs Excel & LaTeX/CSV exporter
-│   ├── audit.py                   # Conservation, schema & SHA-256 integrity verifier
-│   └── results/                   # PDF monograph, SVG/PNG figures, CSV/XLSX/LaTeX tables
-└── assets/icons/                  # Multi-resolution Windows .ico & 512x512 RGBA .png sets
+│   ├── AssemblyInfo.cs             # Version 0.1.0.0 PE metadata
+│   ├── assets/                     # Embedded multi-resolution ICO & header PNG
+│   └── build.bat                   # Zero-dependency csc.exe build & verification driver
+├── ComsolVerification/             # Independent FEM cross-validation & publishing pipeline
+│   ├── README.md / README_CN.md    # Bilingual FEM methodology & error analysis
+│   ├── java/                       # COMSOL API Java model sources (8 benchmarks + extended study)
+│   ├── fieldplots.py               # Publication-grade PDF/SVG vector plot & contour engine
+│   ├── report.py                   # 21-page monograph, booktabs Excel & LaTeX/CSV exporter
+│   ├── audit.py                    # Conservation, schema & SHA-256 integrity verifier
+│   └── results/                    # PDF monograph, SVG/PNG figures, CSV/XLSX/LaTeX tables
+├── installer/                      # Offline Windows x64 MSI packaging pipeline
+│   ├── build_msi.py                # Standard per-user MSI builder (Python 3.12 msilib + makecab)
+│   └── dist/ThermoLab-0.1.0-x64.msi
+└── assets/icons/                   # Multi-resolution Windows .ico & 512x512 RGBA .png icon sets
 ```
 
 ---
 
-## 5. Build & Reproducibility
+## 5. Installation, Build & Reproducibility
 
 ### Prerequisites & Installation
-- **Windows Installer (Recommended)**: Download **`ThermoLab-0.1.0-x64.msi`** from [GitHub Releases (`v0.1.0`)](https://github.com/guoqingchcn/ThermoLab/releases/tag/v0.1.0). The installer performs a per-user installation to `%LocalAppData%\Programs\ThermoLab` (no administrator privileges required), creates Start Menu and Desktop shortcuts, and stores user settings cleanly in `%AppData%\ThermoLab\ThermoLab.settings.xml`.
+- **Windows Installer (Recommended)**: Download **`ThermoLab-0.1.0-x64.msi`** from [GitHub Releases (`v0.1.0`)](https://github.com/guoqingchcn/ThermoLab/releases/tag/v0.1.0). The installer performs a per-user installation to `%LocalAppData%\Programs\ThermoLab` (no administrator privileges required), creates Start Menu and Desktop shortcuts, and stores user configuration in `%AppData%\ThermoLab\ThermoLab.settings.xml`.
 - **OS & Compiler (Build from Source)**: Windows 10 / 11 (x64) with built-in .NET Framework 4.x (`csc.exe`; Visual Studio is not required).
-- **Thermophysical Property Backend**: Licensed installation of **NIST REFPROP 10.0** (providing `REFPRP64.DLL`, `FLUIDS\`, and `MIXTURES\`). At startup, ThermoLab automatically resolves REFPROP in the following order: `REFPROP_ROOT` environment variable → `RPPREFIX` → `<AppDir>\REFPROP\` → `<AppDir>\` → `C:\` / `D:\` / `E:\Program Files (x86)\REFPROP` → `Program Files\REFPROP`. *No proprietary NIST REFPROP binaries or fluid definition files are redistributed in this repository.*
-- **Rebuild MSI Installer (Optional)**: Run `python installer/build_msi.py` (Python 3.12 with `msilib` + Windows built-in `makecab.exe`).
-- **Academic Report Regeneration (Optional)**: Python 3.12+ with `numpy`, `reportlab`, `pypdf`, `Pillow`, `openpyxl`, and `pdftoppm` (Poppler).
+- **Thermophysical Property Backend**: Licensed installation of **NIST REFPROP 10.0** (providing `REFPRP64.DLL`, `FLUIDS\`, and `MIXTURES\`). At startup, ThermoLab resolves REFPROP automatically in priority order: `REFPROP_ROOT` → `RPPREFIX` → `<AppDir>\REFPROP\` → `<AppDir>\` → `C:\` / `D:\` / `E:\Program Files (x86)\REFPROP` → `Program Files\REFPROP`. *No proprietary NIST REFPROP binaries or fluid files are redistributed in this repository.*
+- **Optional Pipelines**: `python installer/build_msi.py` rebuilds the x64 MSI package (Python 3.12 + Windows `makecab.exe`); `ComsolVerification/report.py` regenerates the academic figures and monograph (`numpy`, `reportlab`, `pypdf`, `Pillow`, `openpyxl`, `pdftoppm`).
 
 ### Build & Self-Test
 
@@ -170,7 +179,7 @@ bin\ThermoLab10.exe /test
 bin\ThermoLab10.exe
 ```
 
-### Audit Existing COMSOL Validation Artifacts
+### Audit COMSOL Validation Artifacts
 
 ```bat
 cd ComsolVerification
@@ -186,11 +195,11 @@ python audit.py
 3. Gnielinski, V. (1976). New equations for heat and mass transfer in turbulent pipe and channel flow. *International Chemical Engineering*, 16(2), 359–368.
 4. Jackson, J. D. (2013). Fluid flow and convective heat transfer to fluids at supercritical pressure. *Nuclear Engineering and Design*, 264, 24–40.
 
-If you reference **ThermoLab** or its COMSOL conjugate heat-transfer validation benchmark dataset in academic work, please cite:
+If you reference **ThermoLab** or its conjugate heat-transfer validation benchmark dataset in academic work, please cite:
 
 ```bibtex
 @software{ThermoLab_2026,
-  title   = {ThermoLab: Thermophysical Property, Thermodynamic Cycle, and Conjugate Heat Transfer Engineering Workbench},
+  title   = {ThermoLab: An Open-Source Engineering Workbench for Multi-Parameter Thermophysical Properties, Thermodynamic Cycle Simulation, and Conjugate Heat Transfer Modeling},
   version = {0.1.0},
   year    = {2026},
   url     = {https://github.com/guoqingchcn/ThermoLab}

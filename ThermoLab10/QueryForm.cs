@@ -47,7 +47,7 @@ namespace RefpropQuery
             if(group.Count==0)group.Add(fluid);
             updating=true;
             SuspendLayout();
-            Text="ThermoLab 0.1.0  ·  现代工作台旗舰版";
+            Text="ThermoLab 0.1.0  ·  热物性与热力循环工程工作台";
             try{var appIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);if(appIcon!=null)Icon=appIcon;}catch{}
             StartPosition=FormStartPosition.CenterScreen;
             AutoScaleMode=AutoScaleMode.None;

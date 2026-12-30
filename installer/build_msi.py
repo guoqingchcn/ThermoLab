@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APP_BIN = ROOT / "ThermoLab10" / "bin"
 ICON_PATH = ROOT / "ThermoLab10" / "assets" / "ThermoLab.ico"
 README_PATH = ROOT / "README.md"
+README_CN_PATH = ROOT / "README_CN.md"
 OUT_DIR = Path(__file__).resolve().parent / "dist"
 MSI_PATH = OUT_DIR / f"ThermoLab-{VERSION}-x64.msi"
 
@@ -60,6 +61,8 @@ def build():
     shutil.copy2(exe_src, stage / "ThermoLab10.exe")
     shutil.copy2(bench_src, stage / "benchmarks" / "benchmarks.json")
     shutil.copy2(README_PATH, stage / "README.md")
+    if README_CN_PATH.exists():
+        shutil.copy2(README_CN_PATH, stage / "README_CN.md")
 
     db = init_database(
         str(MSI_PATH),
@@ -128,6 +131,8 @@ def build():
     install_dir.start_component("CompMainApp", feature, flags=4, keyfile="RegMainApp")
     exe_file_id = install_dir.add_file("ThermoLab10.exe")
     install_dir.add_file("README.md")
+    if README_CN_PATH.exists():
+        install_dir.add_file("README_CN.md")
 
     bench_dir.start_component("CompBenchmarks", feature, flags=4, keyfile="RegBench")
     bench_dir.add_file("benchmarks.json")
