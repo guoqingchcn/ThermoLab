@@ -12,7 +12,7 @@ ThermoLab10/bin/
 ThermoLab10/verify/
 ComsolVerification/bin/
 ComsolVerification/__pycache__/
-installer/dist/
+installer/dist/_*
 *.exe
 *.dll
 *.pdb
