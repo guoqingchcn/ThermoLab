@@ -44,16 +44,33 @@ namespace RefpropQuery
         public bool Dots=true, Thick, Multi;
         public List<string> Stars = new List<string>();
         public List<Record> History = new List<Record>();
-        public static string PathName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ThermoLab.settings.xml");
+        static readonly string DefaultSettingsPath = ComputeDefaultPath();
+        static string ComputeDefaultPath()
+        {
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string dir = string.IsNullOrEmpty(appData)
+                ? AppDomain.CurrentDomain.BaseDirectory
+                : Path.Combine(appData, "ThermoLab");
+            return Path.Combine(dir, "ThermoLab.settings.xml");
+        }
+        public static string PathName = DefaultSettingsPath;
         static readonly XmlSerializer Serializer = new XmlSerializer(typeof(Preferences));
         public static Preferences Read()
         {
-            if (!File.Exists(PathName)) return new Preferences();
-            using (var r = XmlReader.Create(PathName, new XmlReaderSettings { MaxCharactersInDocument=2000000, XmlResolver=null }))
+            string source = PathName;
+            if (!File.Exists(source) && string.Equals(PathName, DefaultSettingsPath, StringComparison.OrdinalIgnoreCase))
+            {
+                string legacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ThermoLab.settings.xml");
+                if (File.Exists(legacy)) source = legacy;
+            }
+            if (!File.Exists(source)) return new Preferences();
+            using (var r = XmlReader.Create(source, new XmlReaderSettings { MaxCharactersInDocument=2000000, XmlResolver=null }))
                 return (Preferences)Serializer.Deserialize(r);
         }
         public void Save()
         {
+            string dir = Path.GetDirectoryName(PathName);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             string temp = PathName + "." + Guid.NewGuid().ToString("N") + ".tmp";
             using (var f = File.Create(temp)) Serializer.Serialize(f, this);
             if (File.Exists(PathName)) File.Replace(temp, PathName, null);

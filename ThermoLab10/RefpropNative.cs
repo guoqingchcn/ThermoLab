@@ -41,9 +41,59 @@ namespace RefpropQuery
 
     internal static partial class RefpropNative
     {
-        internal const string Root = @"D:\Program Files (x86)\REFPROP";
-        internal const string Library = Root + @"\REFPRP64.DLL";
+        internal const string Library = "REFPRP64.DLL";
+        internal static readonly string Root = ResolveRoot();
+        internal static string LibraryPath { get { return Path.Combine(Root, Library); } }
         internal const int N = 20, Short = 255, Long = 10000;
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool SetDllDirectory(string lpPathName);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr LoadLibrary(string lpFileName);
+
+        static RefpropNative()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(Root) && Directory.Exists(Root))
+                {
+                    SetDllDirectory(Root);
+                    string dll = Path.Combine(Root, Library);
+                    if (File.Exists(dll)) LoadLibrary(dll);
+                }
+            }
+            catch { }
+        }
+
+        private static string ResolveRoot()
+        {
+            var candidates = new List<string>();
+            string envRoot = Environment.GetEnvironmentVariable("REFPROP_ROOT");
+            if (!string.IsNullOrWhiteSpace(envRoot)) candidates.Add(envRoot.Trim().Trim('"'));
+            string envPrefix = Environment.GetEnvironmentVariable("RPPREFIX");
+            if (!string.IsNullOrWhiteSpace(envPrefix)) candidates.Add(envPrefix.Trim().Trim('"'));
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            candidates.Add(Path.Combine(baseDir, "REFPROP"));
+            candidates.Add(baseDir);
+            candidates.Add(@"C:\Program Files (x86)\REFPROP");
+            candidates.Add(@"D:\Program Files (x86)\REFPROP");
+            candidates.Add(@"C:\Program Files\REFPROP");
+            candidates.Add(@"D:\Program Files\REFPROP");
+            candidates.Add(@"E:\Program Files (x86)\REFPROP");
+            candidates.Add(@"E:\Program Files\REFPROP");
+            foreach (string dir in candidates)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, Library)))
+                        return dir.TrimEnd('\\', '/');
+                }
+                catch { }
+            }
+            return !string.IsNullOrWhiteSpace(envRoot)
+                ? envRoot.Trim().Trim('"')
+                : @"C:\Program Files (x86)\REFPROP";
+        }
 
         [DllImport(Library)]
         private static extern void SETPATHdll(byte[] path, int pathLength);
@@ -70,7 +120,7 @@ namespace RefpropQuery
 
         internal static string[] Catalog()
         {
-            if (!File.Exists(Library)) throw new FileNotFoundException("未找到 " + Library);
+            if (!File.Exists(LibraryPath)) throw new FileNotFoundException("未找到 " + LibraryPath + "（可通过环境变量 REFPROP_ROOT 指定 NIST REFPROP 安装目录）");
             var fluids = Directory.GetFiles(Path.Combine(Root, "FLUIDS"), "*.FLD");
             var mixtures = Path.Combine(Root, "MIXTURES");
             var mixes = Directory.Exists(mixtures) ? Directory.GetFiles(mixtures, "*.MIX") : new string[0];

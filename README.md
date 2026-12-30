@@ -154,9 +154,11 @@ ThermoLab/
 
 ## 5. Build & Reproducibility
 
-### Prerequisites
-- **OS & Compiler**: Windows 10 / 11 (x64) with built-in .NET Framework 4.x (`csc.exe`; Visual Studio is not required).
-- **Thermophysical Property Backend**: Licensed installation of **NIST REFPROP 10.0** at `D:\Program Files (x86)\REFPROP` (providing `REFPRP64.DLL`, `FLUIDS\`, and `MIXTURES\`). *No proprietary NIST REFPROP binaries or fluid definition files are redistributed in this repository.*
+### Prerequisites & Installation
+- **Windows Installer (Recommended)**: Download **`ThermoLab-0.1.0-x64.msi`** from [GitHub Releases (`v0.1.0`)](https://github.com/guoqingchcn/ThermoLab/releases/tag/v0.1.0). The installer performs a per-user installation to `%LocalAppData%\Programs\ThermoLab` (no administrator privileges required), creates Start Menu and Desktop shortcuts, and stores user settings cleanly in `%AppData%\ThermoLab\ThermoLab.settings.xml`.
+- **OS & Compiler (Build from Source)**: Windows 10 / 11 (x64) with built-in .NET Framework 4.x (`csc.exe`; Visual Studio is not required).
+- **Thermophysical Property Backend**: Licensed installation of **NIST REFPROP 10.0** (providing `REFPRP64.DLL`, `FLUIDS\`, and `MIXTURES\`). At startup, ThermoLab automatically resolves REFPROP in the following order: `REFPROP_ROOT` environment variable → `RPPREFIX` → `<AppDir>\REFPROP\` → `<AppDir>\` → `C:\` / `D:\` / `E:\Program Files (x86)\REFPROP` → `Program Files\REFPROP`. *No proprietary NIST REFPROP binaries or fluid definition files are redistributed in this repository.*
+- **Rebuild MSI Installer (Optional)**: Run `python installer/build_msi.py` (Python 3.12 with `msilib` + Windows built-in `makecab.exe`).
 - **Academic Report Regeneration (Optional)**: Python 3.12+ with `numpy`, `reportlab`, `pypdf`, `Pillow`, `openpyxl`, and `pdftoppm` (Poppler).
 
 ### Build & Self-Test
