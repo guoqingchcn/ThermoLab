@@ -5,6 +5,15 @@ from pathlib import Path
 import shutil
 import subprocess
 import uuid
+import sys
+import os
+import tempfile
+import hashlib
+import ctypes as ct
+import struct
+
+if sys.version_info[:2] != (3, 12) or struct.calcsize("P") != 8:
+    raise SystemExit("Use CPython 3.12 x64 with msilib (py -3.12-64 installer/build_msi.py).")
 import msilib
 from msilib import Directory, Feature, CAB, schema, sequence, text, init_database, add_data, add_tables
 
@@ -40,7 +49,7 @@ def add_standard_ui(db):
     ])
 
 
-def build():
+def build_staged(stage, candidate):
     exe_src = APP_BIN / "ThermoLab10.exe"
     bench_src = APP_BIN / "benchmarks" / "benchmarks.json"
     if not exe_src.exists():
@@ -50,22 +59,14 @@ def build():
     if not ICON_PATH.exists():
         raise FileNotFoundError(f"Missing icon: {ICON_PATH}")
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    if MSI_PATH.exists():
-        MSI_PATH.unlink()
-
-    stage = OUT_DIR / "_stage"
-    if stage.exists():
-        shutil.rmtree(stage)
     (stage / "benchmarks").mkdir(parents=True)
     shutil.copy2(exe_src, stage / "ThermoLab10.exe")
     shutil.copy2(bench_src, stage / "benchmarks" / "benchmarks.json")
     shutil.copy2(README_PATH, stage / "README.md")
-    if README_CN_PATH.exists():
-        shutil.copy2(README_CN_PATH, stage / "README_CN.md")
+    shutil.copy2(README_CN_PATH, stage / "README_CN.md")
 
     db = init_database(
-        str(MSI_PATH),
+        str(candidate),
         schema,
         PRODUCT_NAME,
         PRODUCT_CODE,
@@ -131,8 +132,7 @@ def build():
     install_dir.start_component("CompMainApp", feature, flags=4, keyfile="RegMainApp")
     exe_file_id = install_dir.add_file("ThermoLab10.exe")
     install_dir.add_file("README.md")
-    if README_CN_PATH.exists():
-        install_dir.add_file("README_CN.md")
+    install_dir.add_file("README_CN.md")
 
     bench_dir.start_component("CompBenchmarks", feature, flags=4, keyfile="RegBench")
     bench_dir.add_file("benchmarks.json")
@@ -163,12 +163,12 @@ def build():
     db.Close()
     shutil.rmtree(stage)
 
-    size_kb = MSI_PATH.stat().st_size / 1024.0
-    print(f"BUILT MSI: {MSI_PATH} ({size_kb:.1f} KB)")
+    size_kb = candidate.stat().st_size / 1024.0
+    print(f"BUILT MSI: {candidate} ({size_kb:.1f} KB)")
 
     # Structural verification via msilib (works offline/sandboxed)
-    check_db = msilib.OpenDatabase(str(MSI_PATH), msilib.MSIDBOPEN_READONLY)
-    for tbl, expected_min in (("File", 3), ("Component", 3), ("Shortcut", 2), ("Registry", 3), ("Media", 1)):
+    check_db = msilib.OpenDatabase(str(candidate), msilib.MSIDBOPEN_READONLY)
+    for tbl, expected_min in (("File", 4), ("Component", 3), ("Shortcut", 2), ("Registry", 3), ("Media", 1)):
         v = check_db.OpenView(f"SELECT * FROM `{tbl}`")
         v.Execute(None)
         cnt = 0
@@ -178,16 +178,14 @@ def build():
         if cnt < expected_min:
             raise RuntimeError(f"MSI table {tbl} has {cnt} rows, expected >= {expected_min}")
     check_db.Close()
-    print("MSI STRUCTURE PASS: tables & embedded CAB verified")
+    print("MSI STRUCTURE PASS")
 
     if "--verify-msiexec" in __import__("sys").argv:
-        verify_dir = OUT_DIR / "_verify_extract"
-        if verify_dir.exists():
-            shutil.rmtree(verify_dir)
-        verify_dir.mkdir(parents=True)
-        log_path = OUT_DIR / "_verify_msiexec.log"
+        verify_dir = candidate.parent / "verify"
+        verify_dir.mkdir()
+        log_path = candidate.parent / "verify_msiexec.log"
         res = subprocess.run(
-            ["msiexec", "/a", str(MSI_PATH), f"TARGETDIR={verify_dir}", "/qn", "/l*v", str(log_path)],
+            ["msiexec", "/a", str(candidate), f"TARGETDIR={verify_dir}", "/qn", "/l*v", str(log_path)],
             capture_output=True
         )
         if res.returncode != 0:
@@ -204,6 +202,96 @@ def build():
         if log_path.exists():
             log_path.unlink()
         print("MSIEXEC VERIFY PASS: administrative extraction + byte-for-byte SHA match OK")
+
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def extract(package, folder):
+    """Read the embedded cabinet without installing or executing the payload."""
+    msi = ct.WinDLL("msi")
+    handles = []
+
+    def checked(fn, *args):
+        status = getattr(msi, fn)(*args)
+        if status:
+            raise OSError(status, fn)
+
+    def handle(fn, *args):
+        value = ct.c_uint()
+        checked(fn, *args, ct.byref(value))
+        handles.append(value)
+        return value
+
+    cab = folder / "payload.cab"
+    try:
+        db = handle("MsiOpenDatabaseW", str(package), None)
+        view = handle("MsiDatabaseOpenViewW", db,
+                      "SELECT `Data` FROM `_Streams` WHERE `Name`='thermolab'")
+        checked("MsiViewExecute", view, 0)
+        record = handle("MsiViewFetch", view)
+        with cab.open("wb") as output:
+            buffer = ct.create_string_buffer(65536)
+            while True:
+                count = ct.c_uint(len(buffer))
+                checked("MsiRecordReadStream", record, 1, buffer, ct.byref(count))
+                if not count.value:
+                    break
+                output.write(buffer.raw[:count.value])
+    finally:
+        for item in reversed(handles):
+            msi.MsiCloseHandle(item)
+    dest = folder / "unpacked"
+    dest.mkdir()
+    subprocess.run(["expand.exe", str(cab), "-F:*", str(dest)], check=True, capture_output=True)
+    return dest
+
+
+def verify(package, folder):
+    dest = extract(package, folder)
+    sources = (APP_BIN / "ThermoLab10.exe", APP_BIN / "benchmarks/benchmarks.json",
+               README_PATH, README_CN_PATH)
+    if {p.name for p in dest.iterdir()} != {p.name for p in sources}:
+        raise RuntimeError("Unexpected cabinet inventory")
+    for source in sources:
+        embedded = dest / source.name
+        if embedded.read_bytes() != source.read_bytes() or sha(embedded) != sha(source):
+            raise RuntimeError("MSI byte mismatch: " + source.name)
+        print("SHA256 MATCH", source.name, sha(embedded), sha(source))
+    print("MSI SHA256", sha(package))
+
+
+def build():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if not shutil.which("expand.exe") or not shutil.which("makecab.exe"):
+        raise RuntimeError("Windows expand and makecab are required")
+    with tempfile.TemporaryDirectory(dir=OUT_DIR, prefix="msi-") as folder:
+        work = Path(folder)
+        if "--verify-only" in sys.argv:
+            verify(MSI_PATH, work)
+            if MSI_PATH.with_suffix(".msi.sha256").read_text().split()[0] != sha(MSI_PATH):
+                raise RuntimeError("MSI digest mismatch")
+            return
+        if (APP_BIN / "benchmarks/benchmarks.json").read_bytes() != (ROOT / "ThermoLab10/benchmarks/benchmarks.json").read_bytes():
+            raise RuntimeError("Stale benchmark copy. Run ThermoLab10/build.bat first.")
+        inputs = list((ROOT / "ThermoLab10").glob("*.cs")) + [ICON_PATH, ROOT / "ThermoLab10/English.tsv"]
+        if any(p.stat().st_mtime_ns > (APP_BIN / "ThermoLab10.exe").stat().st_mtime_ns
+               for p in inputs if not p.name.endswith("Checks.cs")):
+            raise RuntimeError("Stale executable. Run ThermoLab10/build.bat first.")
+        candidate = work / MSI_PATH.name
+        tempfile.tempdir = str(work)
+        try:
+            build_staged(work / "stage", candidate)
+            verify(candidate, work)
+            digest = candidate.with_suffix(".msi.sha256")
+            digest.write_text(sha(candidate)+"  "+MSI_PATH.name+"\n", encoding="ascii")
+            os.replace(candidate, MSI_PATH)
+            os.replace(digest, MSI_PATH.with_suffix(".msi.sha256"))
+            print("PUBLISHED", MSI_PATH)
+        finally:
+            tempfile.tempdir = None
 
 
 if __name__ == "__main__":

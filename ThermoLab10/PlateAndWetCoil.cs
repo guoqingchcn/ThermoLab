@@ -10,7 +10,8 @@ namespace RefpropQuery
         // Lengths in m, viscosity in Pa s, secondary cp in J/(kg K), inlet in °C.
         internal string File="R134A.FLD";
         internal int Plates=15,Cells=48;
-        internal bool Counter=true;
+        internal bool Counter=true,ZeroGravity=false;
+        internal double Inclination=0; // signed, positive upwards on refrigerant side
         internal double Width=.08,Length=.12,Gap=.002,Beta=60,Phi=1.17,Wall=.0004,Metal=16.2,
             Pressure=350,Enthalpy=250,Flow=.055,ExternalT=22,ExternalFlow=.35,ExternalCp=4180,
             ExternalMu=.001,ExternalK=.6,ExternalDensity=998;
@@ -18,7 +19,7 @@ namespace RefpropQuery
     internal sealed class PlateCell
     {
         internal StatePoint State;
-        internal double Z,External,Flux,Htc,U,Friction,Accel,Drop;
+        internal double Z,External,Flux,Htc,U,Friction,Accel,Gravity,Drop;
     }
     internal sealed class PlateResult
     {
@@ -106,7 +107,7 @@ namespace RefpropQuery
         internal static PlateResult Run(PlateSpec s,CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
-            if(s.Plates<3 || s.Cells<4 || s.Cells>2000 || !(s.Beta>=30 && s.Beta<=65 && s.Phi>=1) ||
+            if(!(Math.Abs(s.Inclination)<=90)||s.Plates<3 || s.Cells<4 || s.Cells>2000 || !(s.Beta>=30 && s.Beta<=65 && s.Phi>=1) ||
                 !Number.Valid(s.ExternalT) || !Number.Valid(s.Enthalpy) ||
                 new[]{s.Width,s.Length,s.Gap,s.Phi,s.Wall,s.Metal,s.Pressure,s.Flow,s.ExternalFlow,
                 s.ExternalCp,s.ExternalMu,s.ExternalK,s.ExternalDensity}.Any(v=>!Number.Valid(v)||v<=0))
@@ -118,13 +119,14 @@ namespace RefpropQuery
             double resistance=s.Wall/s.Metal+1/ExternalFilm(s,dh,beta),cap=s.ExternalFlow*s.ExternalCp;
             double pc=RefpropNative.Limits(s.File).Critical.P;
             bool mix=RefpropNative.Describe(s.File).Names.Length>1;
+            double head=s.ZeroGravity?0:9.80665*Math.Sin(s.Inclination*Math.PI/180)*dz*.001;
             var inlet=RefpropNative.TubeState(s.File,s.Pressure,s.Enthalpy);
             var profile=Enumerable.Repeat(s.ExternalT,n+1).ToArray();
             // For counterflow, march refrigerant forward and enforce the
             // secondary inlet boundary by a backward energy sweep.
             for(int pass=0;pass<100;pass++){
                 var result=new PlateResult{Area=area,ExternalDrop=Martin(ge*dh/s.ExternalMu,beta)*
-                    ge*ge*s.Length/(2000*s.ExternalDensity*dh)};
+                    ge*ge*s.Length/(2000*s.ExternalDensity*dh)+(s.Counter?-1:1)*head*n*s.ExternalDensity};
                 var r=inlet;
                 var q=new double[n];
                 for(int i=0;i<n;i++){
@@ -136,19 +138,20 @@ namespace RefpropQuery
                     double cr=r.TwoPhase?double.PositiveInfinity:1000*s.Flow*r.Cp;
                     q[i]=Heat(dt,u*area/n,cap,cr,s.Counter);
                     result.Duty+=q[i]*.001;
-                    double friction=gradient*dz*.001,drop=friction,accel=0;
+                    double friction=gradient*dz*.001,drop=friction,accel=0,gravity=0;
                     StatePoint next=null;
                     for(int j=0;j<18;j++){
                         if(!(r.P>drop))throw new InvalidOperationException("制冷剂侧压降过大，请增加流通截面。");
                         next=RefpropNative.TubeState(s.File,r.P-drop,s.Enthalpy+result.Duty/s.Flow);
                         accel=.001*g*g*(1/next.D-1/r.D);
-                        if(Math.Abs(drop-friction-accel)<1e-9)break;
+                        gravity=head*.5*(r.D+next.D);
+                        if(Math.Abs(drop-friction-accel-gravity)<1e-9)break;
                         if(j==17)throw new InvalidOperationException("板换动量未收敛，请增加微元数。");
-                        drop=friction+accel;
+                        drop=friction+accel+gravity;
                     }
                     if(!s.Counter)profile[i+1]=ext-q[i]/cap;
                     result.Cells.Add(new PlateCell{Z=(i+1)*dz,State=next,External=profile[i+1],Flux=q[i]*n/area,
-                        Htc=h,U=u,Friction=friction,Accel=accel,Drop=s.Pressure-next.P});
+                        Htc=h,U=u,Friction=friction,Gravity=gravity,Accel=accel,Drop=s.Pressure-next.P});
                     result.MeanU+=u/n;result.MeanH+=h/n;r=next;
                 }
                 result.Outlet=r;result.Drop=s.Pressure-r.P;

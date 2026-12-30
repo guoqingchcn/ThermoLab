@@ -58,7 +58,7 @@ namespace RefpropQuery
         readonly ChargeSpec geometry;
         FastFluidTable preview;
         internal int SeededPoints,NativeEvaluations;
-        const double MinSC=.01, Accuracy=2e-5;
+        const double MinSC=0, Accuracy=2e-5;
         internal ChargeDrivenSolver(string id,ChargeSpec hardware,CancellationToken cancel)
         {
             file=id;geometry=hardware;token=cancel;
@@ -181,11 +181,7 @@ namespace RefpropQuery
                 if(result!=null)return result;
                 throw new InvalidOperationException("定充注量未收敛，请检查充注量、UA 和夹点。");
             }
-            edge.SC=0;
-            var sat=Calibrate(edge);
-            // Between the saturation state and the 0.01 K numerical floor,
-            // allow the receiver to supply the small mass adjustment at the floor.
-            if(mass>sat.Inventory.Total)sat=limit;
+            var sat=limit;
             var empty=Inventory(sat.Cycle,mass,0,0);
             if(empty.Error<Accuracy){
                 empty.Diagnostic="充注不足·储液器已排空";
@@ -196,7 +192,7 @@ namespace RefpropQuery
                 double fill=geometry.Receiver*Math.Min(1,(mass-empty.Inventory.Total)/reserve);
                 result=Inventory(sat.Cycle,mass,fill,0);
                 if(result.Error<1e-4){
-                    result.Diagnostic=sat.SC==0?"充注不足·阀前过冷消失，储液器液位下降":"过冷度处于 0.01 K 下限，储液器液位下降";
+                    result.Diagnostic="充注不足·阀前过冷消失，储液器液位下降";
                     return result;
                 }
             }
@@ -205,7 +201,7 @@ namespace RefpropQuery
                 if(result!=null)return result;
                 throw new InvalidOperationException("充注不足·阀前带气，0 < x < 0.25 内无收敛解，请检查充注量。");
             }
-            throw new InvalidOperationException("阀前过冷低于 0.01 K，处于饱和边界的数值容差带。");
+            throw new InvalidOperationException("饱和边界储液量衡算未收敛。");
         }
         FastFluidTable ScanTable(CycleSpec s,bool speed,double from,double to,Action<string> report)
         {

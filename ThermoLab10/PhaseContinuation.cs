@@ -59,8 +59,12 @@ namespace RefpropQuery
                 return (err==0||err==-503)&&t>0?t:double.NaN;
             }
         }
-        internal static string FreezeCheck(string file,double t,double p)
+        internal static string FreezeCheck(string file,double t,double p){
+            double margin;return FreezeCheck(file,t,p,out margin);
+        }
+        internal static string FreezeCheck(string file,double t,double p,out double margin)
         {
+            margin=double.NaN;
             if(!(t>0&&p>0))return "";
             double triple=TripleT(file);
             if(!(triple>0))return "";
@@ -70,7 +74,8 @@ namespace RefpropQuery
                 limit=SolidT(file,p,true);line="升华线";
                 if(!Number.Valid(limit)){limit=triple;line="三相点估计";}
             }
-            if(t-limit>=2)return "";
+            margin=t-limit;
+            if(margin>=2)return "";
             return (file.Equals("CO2.FLD",StringComparison.OrdinalIgnoreCase)?"干冰堵塞风险":"固相冻结风险")+
                 " · "+line+" "+Number.Show(limit,7)+" K，裕量 "+Number.Show(t-limit,5)+" K";
         }

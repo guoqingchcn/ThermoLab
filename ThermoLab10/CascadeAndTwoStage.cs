@@ -122,7 +122,7 @@ namespace RefpropQuery
             for(int i=0;i<12;i++){
                 var hi=new CycleSolver(s.HighFile,token).Run(h,plot);
                 double dt=Approach(lo,hi);
-                if(Math.Abs(dt-s.Gap)<1e-5)
+                if(dt>1e-6&&Math.Abs(dt-s.Gap)<1e-6)
                     return new StageResult{Lower=lo,Upper=hi,Mid=mid,Cold=lo.Cold,Heat=hi.Heat,Pinch=dt,
                         Low=new Machine(lo.A,lo.B,lo.Flow,s.Drive),High=new Machine(hi.A,hi.B,hi.Flow,s.Drive),
                         HX=lo.Heat,HXError=lo.Heat-hi.Cold}.Balance();
@@ -178,7 +178,7 @@ namespace RefpropQuery
                !(s.Evap<s.Cond && s.Cold>0 && s.Efficiency>0 && s.Efficiency<=100 && s.Drive>0 && s.Drive<=100 && s.SH>=0 && s.SC>=0))
                 throw new ArgumentException("请检查温度、过热过冷度、制冷量及效率。");
             if(s.Cascade){
-                if(s.Gap<=0)throw new ArgumentException("复叠夹点须为正。");
+                if(s.Gap<=1e-6)throw new ArgumentException("复叠夹点须为正。");
                 double mid=s.Auto?Minimum(s.Evap+.01,s.Cond+s.Gap-.01,t=>Cascade(s,t,false)):s.Mid;
                 return Cascade(s,mid,plot);
             }

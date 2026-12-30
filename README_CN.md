@@ -42,7 +42,7 @@
 
 $$\dot{m} = \rho u_m A_c = \text{const.}$$
 
-$$-\frac{\mathrm{d}p}{\mathrm{d}z} = \underbrace{f \frac{\rho u_m^2}{2 D_h}}_{\text{黏性摩擦压降}} + \underbrace{\frac{\mathrm{d}}{\mathrm{d}z}\left(\rho u_m^2\right)}_{\text{动量加速压降}} \pm \underbrace{\rho g \sin\theta}_{\text{静水重力压头}}$$
+$$-\frac{\mathrm{d}p}{\mathrm{d}z} = \underbrace{f \frac{\rho u_m^2}{2 D_h}}_{\text{黏性摩擦压降}} + \underbrace{\frac{\mathrm{d}}{\mathrm{d}z}\left(\beta_m \rho u_m^2\right)}_{\text{动量加速压降}} + \underbrace{\bar{\rho}_A g \sin\theta}_{\text{静水重力压头}}$$
 
 $$\dot{m}\frac{\mathrm{d}h}{\mathrm{d}z} = -q''_w P_w, \qquad q''_w = \frac{T_b - T_\infty}{R''_{\mathrm{conv,i}} + R''_{\mathrm{wall}} + R''_{\mathrm{conv,o}}}$$
 
@@ -51,7 +51,9 @@ $$\dot{m}\frac{\mathrm{d}h}{\mathrm{d}z} = -q''_w P_w, \qquad q''_w = \frac{T_b 
 ### 2.2 非圆微通道与超临界变物性/浮升力闭合
 
 - **矩形微通道截面长宽比闭合（Shah & London, 1978）**：针对长宽比 $\alpha^* = H / W \in (0, 1]$ 的矩形层流微通道，采用依赖 $\alpha^*$ 的 Poiseuille 数 $\mathrm{Po}(\alpha^*) = f\mathrm{Re}$ 与充分发展 Nusselt 数 $\mathrm{Nu}_{\mathrm{fd}}(\alpha^*)$ 替代圆管基准解。
-- **超临界径向物性分层与浮升力修正**：针对跨越拟临界区（$p = 9.0\text{ MPa}$，$T_{\mathrm{pc}} = 313.15\text{ K}$，$c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$）的超临界 $\mathrm{CO_2}$，引入主流-壁面物性比 $\left(\bar{c}_p / c_{p,b}\right)^n$、$\left(\rho_w / \rho_b\right)^m$ 与浮升力无量纲准则数 $\mathrm{Bo}^* = \mathrm{Gr}^* / (\mathrm{Re}^{3.425}\mathrm{Pr}^{0.8})$，修正近壁强变物性分层与重力诱导速度畸变对换热和压降的影响。
+- **超临界径向物性分层与浮升力修正**：针对跨越拟临界区（$p = 9.0\text{ MPa}$，$T_{\mathrm{pc}} = 313.15\text{ K}$，$c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$）的超临界 $\mathrm{CO_2}$，引入主流-壁面物性比 $\left(\bar{c}_p / c_{p,b}\right)^n$、$\left(\rho_w / \rho_b\right)^m$ 与浮升力无量纲准则数 $\mathrm{Bo}^* = \mathrm{Gr}_{\rho,w} / (\mathrm{Re}^{2.7}\mathrm{Pr}^{0.5})$，修正近壁强变物性分层与重力诱导速度畸变对换热和压降的影响。
+
+压降取入口减出口，倾角上升为正。$\bar{\rho}_A$ 为面积平均密度，$\beta_m$ 为动量修正系数。分层模型对超临界圆管层流使用 $x=(r/R)^2$ 与 $u/U=2(1-x)[1+a(x-1/3)]$。积分得到 $\beta_m=4/3-2a/9+8a^2/135$。参数 $a$ 取决于轴向浮力和黏性发展长度，零重力时退化为抛物线速度分布。导出表分别给出壁面密度、温度积分平均密度和计及重力开关的浮升力指标。
 
 <p align="center">
   <img src="ComsolVerification/results/CO2_REFPROP.png" alt="9.0 MPa 超临界 CO2 拟临界区热物性变化" width="82%" />
@@ -85,26 +87,28 @@ $$e_x = (h - h_0) - T_0(s - s_0), \qquad \dot{E}_{D,k} = T_0 \dot{S}_{\mathrm{ge
 | 算例工况 | 流动与传热机制 | 计算模型 | $Q$ (W) | $\delta_Q$ (%) | $\Delta p$ (Pa) | $\delta_{\Delta p}$ (%) | $T_{\mathrm{out}}$ (K) | $R_{\mathrm{th}}$ ($\text{K}\cdot\text{W}^{-1}$) | $\delta_{R}$ (%) |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `Case1_ConjugateTube` | 圆管层流（抛物线入口） | 二维有限元基准 (FEM) | 1.1115 | — | 3.290 | — | 296.357 | 9.5471 | — |
-| | | 一维常物性基准 | 1.0825 | −2.61 | 3.513 | +6.77 | 296.927 | 10.3739 | +8.66 |
+| | | 一维逐段变物性基准 | 1.0825 | −2.61 | 3.513 | +6.77 | 296.927 | 10.3739 | +8.66 |
 | `Case1_Uniform` | 圆管层流（均匀入口） | 二维有限元基准 (FEM) | 1.1225 | — | 3.978 | — | 296.124 | 9.2162 | — |
-| | | 一维常物性基准 | 1.0825 | −3.57 | 3.513 | −11.69 | 296.927 | 10.3739 | +12.56 |
+| | | 一维逐段变物性基准 | 1.0825 | −3.57 | 3.513 | −11.69 | 296.927 | 10.3739 | +12.56 |
 | `Case2_SupercriticalCO2` | 超临界 $\mathrm{CO_2}$ 层流（9 MPa） | 二维有限元基准 (FEM) | 1.9849 | — | 65.665 | — | 304.482 | 7.6654 | — |
-| | | 一维常物性基准 | 1.7011 | −14.30 | 50.871 | −22.53 | 308.782 | 10.9762 | +43.19 |
-| | | **一维分层–浮升力修正** | **2.0248** | **+2.01** | **64.628** | **−1.58** | **303.745** | **7.1774** | **−6.37** |
+| | | 一维逐段变物性基准 | 1.7011 | −14.30 | 50.871 | −22.53 | 308.782 | 10.9762 | +43.19 |
+| | | **一维分层–浮升力修正** | **2.0087** | **+1.20** | **64.551** | **−1.70** | **304.048** | **7.3769** | **−3.76** |
 | `Case3_3DMicrochannel` | 三维矩形微通道（2:1） | 三维有限元基准 (FEM) | −0.1196 | — | 28.572 | — | 308.393 | 119.2911 | — |
-| | | 一维常物性基准 | −0.1221 | +2.08 | 28.791 | +0.77 | 308.604 | 115.7429 | −2.97 |
+| | | 一维逐段变物性基准 | −0.1221 | +2.08 | 28.791 | +0.77 | 308.604 | 115.7429 | −2.97 |
 | | | **一维 Shah–London 修正** | **−0.1205** | **+0.71** | **27.978** | **−2.08** | **308.464** | **118.0729** | **−1.02** |
 | `Case1_Turbulent` | 圆管湍流（$k\text{–}\varepsilon$） | 二维有限元基准 (FEM) | 19.9398 | — | 34.951 | — | 301.059 | 0.7447 | — |
-| | | 一维常物性基准 | 18.7647 | −5.89 | 34.750 | −0.58 | 302.067 | 0.8314 | +11.64 |
+| | | 一维逐段变物性基准 | 18.7647 | −5.89 | 34.750 | −0.58 | 302.067 | 0.8314 | +11.64 |
 | `Case6_TurbulentSupercriticalCO2` | 超临界 $\mathrm{CO_2}$ 湍流 | 二维有限元基准 (FEM) | 67.8614 | — | 219.290 | — | 311.073 | 0.2988 | — |
-| | | 一维常物性基准 | 64.1490 | −5.47 | 212.548 | −3.07 | 311.675 | 0.3224 | +7.89 |
+| | | 一维逐段变物性基准 | 64.1490 | −5.47 | 212.548 | −3.07 | 311.675 | 0.3224 | +7.89 |
 | | | **一维分层–浮升力修正** | **69.1497** | **+1.90** | **219.471** | **+0.08** | **310.840** | **0.2909** | **−2.63** |
 | `Case7_BuoyancySupercriticalCO2` | 竖直向下流（含重力浮升力） | 二维有限元基准 (FEM) | 1.2869 | — | −26.261 | — | 319.912 | 19.9407 | — |
-| | | 一维常物性基准 | 0.9701 | −24.62 | 11.650 | −144.36 | 321.533 | 27.3739 | +37.28 |
-| | | **一维分层–浮升力修正** | **1.2421** | **−3.48** | **−35.453** | **+35.00** | **320.125** | **20.7551** | **+4.08** |
+| | | 一维逐段变物性基准 | 0.9701 | −24.62 | 11.650 | −144.36 | 321.533 | 27.3739 | +37.28 |
+| | | **一维分层–浮升力修正** | **1.2658** | **−1.64** | **−25.610** | **−2.48** | **320.014** | **20.3173** | **+1.89** |
 | `Case7_ZeroGravity` | 竖直流（无重力对照基准） | 二维有限元基准 (FEM) | 1.2021 | — | 11.449 | — | 320.321 | 21.5360 | — |
-| | | 一维常物性基准 | 0.9701 | −19.30 | 11.650 | +1.75 | 321.533 | 27.3739 | +27.11 |
-| | | **一维分层–浮升力修正** | **1.2175** | **+1.28** | **12.602** | **+10.07** | **320.244** | **21.2284** | **−1.43** |
+| | | 一维逐段变物性基准 | 0.9701 | −19.30 | 11.650 | +1.75 | 321.533 | 27.3739 | +27.11 |
+| | | **一维分层–浮升力修正** | **1.2175** | **+1.28** | **11.927** | **+4.18** | **320.244** | **21.2284** | **−1.43** |
+
+一维基线逐段更新主体物性。对标表中的竖管压差已扣除入口密度对应的静液柱，物性计算采用绝压。FEM 表中扣除动量与折算重力后的余项含端部效应。Case 6 的加密网格出口温度为 311.073 K，超出 303–308 K 设计区间。
 
 ### 3.3 代表性流固共轭物理场云图与径向剖面畸变
 
@@ -127,7 +131,7 @@ $$e_x = (h - h_0) - T_0(s - s_0), \qquad \dot{E}_{D,k} = T_0 \dot{S}_{\mathrm{ge
 - **LaTeX 论文三线表源码（`\usepackage{booktabs}`）**：[academic_tables.tex](ComsolVerification/results/tables/academic_tables.tex)
 - **标准 SI 学术 CSV 数据表**：[Table1_Overall_Validation.csv](ComsolVerification/results/tables/Table1_Overall_Validation.csv) · [Table2_Grid_Independence.csv](ComsolVerification/results/tables/Table2_Grid_Independence.csv) · [Table3_Operating_Conditions.csv](ComsolVerification/results/tables/Table3_Operating_Conditions.csv)
 - **三线表排版 Excel 工作簿**：[COMSOL_vs_ThermoLab_Validation.xlsx](ComsolVerification/results/COMSOL_vs_ThermoLab_Validation.xlsx)
-- **SHA-256 证据校验清单（190 项产物）**：[evidence.json](ComsolVerification/results/evidence.json)
+- **SHA-256 证据校验清单（202 项产物）**：[evidence.json](ComsolVerification/results/evidence.json)
 
 ---
 
@@ -169,6 +173,10 @@ ThermoLab/
 - **源码编译环境**：Windows 10 / 11 (x64)，内置 .NET Framework 4.x（直接使用系统自带 `csc.exe`，无需安装 Visual Studio）。
 - **热物性计算后端**：目标计算机需自行安装正版 **NIST REFPROP 10.0**（提供 `REFPRP64.DLL`、`FLUIDS\` 与 `MIXTURES\`）。启动时程序按以下优先级自动探测路径：`REFPROP_ROOT` 环境变量 → `RPPREFIX` → `<程序目录>\REFPROP\` → `<程序目录>\` → `C:\` / `D:\` / `E:\Program Files (x86)\REFPROP` → `Program Files\REFPROP`。*本仓库不包含也不分发任何 NIST REFPROP 商业授权文件。*
 - **可选复现脚本**：执行 `python installer/build_msi.py` 可离线重建 x64 MSI 安装包（Python 3.12 + 系统 `makecab.exe`）；执行 `ComsolVerification/report.py` 可重绘全部学术图表与 21 页 PDF 报告（依赖 `numpy`, `reportlab`, `pypdf`, `Pillow`, `openpyxl`, `pdftoppm`）。
+
+点查询和批处理默认采用严格固相检查。研究亚稳态时可指定 --solid research。单相干度留空，相代码另列。除霜时长为下限，供热不足时延长。充注积分默认假定单位容积热负荷均匀。请使用 ASCII 路径安装 REFPROP。
+
+使用 Python 3.12 x64 执行 `python installer/build_msi.py --verify-only` 核验四个嵌入文件和[安装包 SHA-256](installer/dist/ThermoLab-0.1.0-x64.msi.sha256)。
 
 ### 本地编译与物性自检
 

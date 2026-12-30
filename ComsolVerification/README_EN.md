@@ -35,7 +35,7 @@ All figures and tables follow Elsevier (*Int. J. Heat Mass Transfer*) / ASME and
   - [`results/tables/Table3_Operating_Conditions.csv`](results/tables/Table3_Operating_Conditions.csv)
 - **Booktabs-Styled Excel Workbook**: [`results/COMSOL_vs_ThermoLab_Validation.xlsx`](results/COMSOL_vs_ThermoLab_Validation.xlsx)
 - **Vector Figures & Field Contours**: [`results/CO2_REFPROP.svg`](results/CO2_REFPROP.svg), [`results/Case1_ConjugateTube.svg`](results/Case1_ConjugateTube.svg) – [`results/Case7_ZeroGravity.svg`](results/Case7_ZeroGravity.svg), and [`results/fields/`](results/fields/)
-- **SHA-256 Integrity Manifest (190 Artifacts)**: [`results/evidence.json`](results/evidence.json)
+- **SHA-256 Integrity Manifest (202 Artifacts)**: [`results/evidence.json`](results/evidence.json)
 
 ## 4. Pipeline & Integrity Audit
 

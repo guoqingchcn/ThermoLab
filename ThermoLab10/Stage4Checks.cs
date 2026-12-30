@@ -254,6 +254,14 @@ namespace RefpropQuery
         internal static void Run(string dir){
             root=dir;
             Table("R134A.FLD");Table("R407C.MIX");CriticalBands();Workers();Plots();Reports();
+            Cli("point --fluid WATER --pair TP --a 270 --b 101.325 --out ice-rejected.json",false);
+            Cli("point --fluid WATER --pair TP --a 270 --b 101.325 --solid research --out ice.json");
+            var ice=ProjectCli.Read<Dictionary<string,object>>(FileAt("ice.json"));
+            Check((bool)ice["Metastable"]&&Convert.ToDouble(ice["SolidMarginK"])< -3,"ice flag");
+            Cli("point --fluid WATER --pair TP --a 300 --b 101.325 --out water.json");
+            var liquid=ProjectCli.Read<Dictionary<string,object>>(FileAt("water.json"));
+            Check(liquid["Q"]==null&&Convert.ToDouble(liquid["PhaseCode"])<0,"undefined Q");
+            Log("Water solid margin {0} K, single-phase Q=null, phase code={1}",ice["SolidMarginK"],liquid["PhaseCode"]);
             Cli("point --fluid R134A --pair TP --a 298.15 --b 500 --out result.json");
             Check(ProjectCli.Read<Dictionary<string,object>>(FileAt("result.json")).ContainsKey("H"),"point JSON");
             Cli("point --fluid R134A --pair TP --a 298.15,305 --b 500 --out list.json");

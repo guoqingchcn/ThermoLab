@@ -53,16 +53,10 @@ namespace RefpropQuery
 
         static RefpropNative()
         {
-            try
-            {
-                if (!string.IsNullOrEmpty(Root) && Directory.Exists(Root))
-                {
-                    SetDllDirectory(Root);
-                    string dll = Path.Combine(Root, Library);
-                    if (File.Exists(dll)) LoadLibrary(dll);
-                }
-            }
-            catch { }
+            if (!File.Exists(LibraryPath)) throw new DllNotFoundException(LibraryPath);
+            Field(Root,Short);
+            if (!SetDllDirectory(Root) || LoadLibrary(LibraryPath)==IntPtr.Zero)
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),LibraryPath);
         }
 
         private static string ResolveRoot()
@@ -130,7 +124,9 @@ namespace RefpropQuery
         // Fortran fixed-length strings use space padding and trailing lengths passed by value.
         internal static byte[] Field(string value, int length)
         {
-            if (value.Length > length) throw new ArgumentException("文件路径过长。");
+            if (value.Length > length) throw new ArgumentException("REFPROP field too long: "+value);
+            foreach(char ch in value)if(ch==0||ch>127)
+                throw new ArgumentException("REFPROP requires an ASCII path or field: "+value);
             return Encoding.ASCII.GetBytes(value.PadRight(length));
         }
 

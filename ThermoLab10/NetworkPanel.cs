@@ -481,6 +481,7 @@ namespace RefpropQuery
             summary.Add("制冷 COP",n.COP);summary.Add("制热 COP",n.Heat/(n.Electric+n.Auxiliary));
             summary.Add("吸热 kW",n.Cold);summary.Add("放热 kW",n.Heat);summary.Add("压缩机电功 kW",n.Electric);
             summary.Add("辅机电功 kW",n.Auxiliary);summary.Add("设备总㶲损 kW",n.Components.Sum(c=>c.ExergyLossKW));
+            summary.Add("整机㶲损 kW",n.TotalDestroyed);
             summary.Add("能量闭合差 kW",n.EnergyResidual);summary.Add("㶲闭合差 kW",n.ExergyResidual);
             summary.Add("独立方程 / 迭代次数",n.Equations+" / "+n.Iterations);summary.Add("最大归一残差",n.Norm);
             summary.Add("边界","换热以吸热为正。驱动损失排入环境，辅机仅计入系统 COP。");

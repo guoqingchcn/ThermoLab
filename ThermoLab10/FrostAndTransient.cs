@@ -32,7 +32,8 @@ namespace RefpropQuery
         }
         internal double Available(double wall)
         {
-            return wall<Dew?Math.Max(0,Omega-Humidity(Saturation(wall,wall<0),atmospheric)):0;
+            if(wall>=0 && wall>=Dew)return 0;
+            return Math.Max(0,Omega-Humidity(Saturation(wall,wall<0),atmospheric));
         }
     }
 
@@ -41,10 +42,29 @@ namespace RefpropQuery
         internal string File="R134A.FLD";
         internal double Air=2,RH=85,Volume=2400,Area=24,Pitch=3,Minutes=120,Step=1,Defrost=5,WattsKW=2,
             ReverseKW=0,Cond=40,Displacement=70;
+        // kJ/K, mass fractions, kW and Pa. Residual water drains at 0 C after the cycle.
+        internal double MetalCapacity=6,Retained=.05,Evaporated=.01,LossKW=.1,DesignPa=80,ShutoffPa=160;
     }
     internal sealed class FrostRow
     {
         internal double Time,Wall,Evap,UA,Airflow,Mass,Rate,Thickness,Density,K,Heat,Power,Average,Cyclic,Error;
+        internal double PressurePa,Seconds,Metal,Ice,Fusion,Vapor,Loss,Surplus,Input,RetainedKg,DrainKg,EvapKg;
+        internal double Balance {get{return Input-(Metal+Ice+Fusion+Vapor+Loss+Surplus);}}
+        internal void Budget(FrostSpec s){
+            if(Mass<=0||s.Defrost==0)return;
+            double net=s.WattsKW+s.ReverseKW-s.LossKW;
+            if(!(net>0))throw new InvalidOperationException("净除霜热量不足，无法清除积霜。");
+            double lift=Math.Max(0,-Wall);
+            Metal=s.MetalCapacity*lift;Ice=Mass*2.1*lift;Fusion=333.55*Mass;
+            EvapKg=Mass*s.Evaporated;RetainedKg=Mass*s.Retained;DrainKg=Mass-EvapKg-RetainedKg;
+            Vapor=2501*EvapKg;
+            double required=Metal+Ice+Fusion+Vapor;
+            Seconds=Math.Max(60*s.Defrost,required/net);
+            Input=Seconds*(s.WattsKW+s.ReverseKW);
+            Loss=Seconds*s.LossKW;
+            Surplus=Math.Max(0,net*Seconds-required); // rejected to surroundings after completion
+            if(!(Math.Abs(Balance)<=1e-9*Math.Max(1,Input)))throw new InvalidOperationException("除霜能量不闭合。");
+        }
         internal double COP{get{return Heat/Power;}}
     }
     internal sealed class FrostRun
@@ -69,10 +89,12 @@ namespace RefpropQuery
                 Cycle.Add(new DefrostPoint{Time=r.Time,Heat=r.Heat,Power=r.Power,Mass=r.Mass});
             }
             if(Best==null || s.Defrost==0)return;
-            int count=(int)Math.Min(20000,Math.Ceiling(s.Defrost/s.Step));
+            int count=(int)Math.Min(20000,Math.Ceiling(trigger.Seconds/(60*s.Step)));
             for(int i=0;i<=count;i++){
-                double f=(double)i/count;
-                Cycle.Add(new DefrostPoint{Time=trigger.Time+f*s.Defrost,Mass=trigger.Mass*(1-f),
+                double seconds=trigger.Seconds*i/count;
+                double fusion=Math.Max(0,seconds*(s.WattsKW+s.ReverseKW-s.LossKW)-trigger.Metal-trigger.Ice);
+                double remaining=i==count?0:Math.Max(0,trigger.Mass-fusion/333.55);
+                Cycle.Add(new DefrostPoint{Time=trigger.Time+seconds/60,Mass=remaining,
                     Heat=-s.ReverseKW,Power=s.WattsKW,Defrost=true});
             }
         }
@@ -122,7 +144,11 @@ namespace RefpropQuery
         void Match(FrostSpec s,MoistAir air,FrostRow row,double guess)
         {
             double open=Math.Max(.08,1-2*row.Thickness/(s.Pitch*.001));
-            row.Airflow=s.Volume*Math.Pow(open,1.5);
+            // Equal fan and system pressure. Resistance scales as v_gap^2 / D_h.
+            double system=s.DesignPa/(open*open*open);
+            double ratio=Math.Sqrt(s.ShutoffPa/(s.ShutoffPa-s.DesignPa+system));
+            row.Airflow=s.Volume*ratio;
+            row.PressurePa=system*ratio*ratio;
             double flow=row.Airflow*air.Density/3600;
             double film=.035*s.Area*Math.Pow(row.Airflow/s.Volume,.68);
             double resistance=(.004+row.Thickness/row.K)*1000/s.Area;
@@ -154,6 +180,9 @@ namespace RefpropQuery
             Horizon(s.Minutes,s.Step);
             if(!Number.Valid(s.Volume+s.Area+s.Pitch+s.Defrost+s.WattsKW+s.ReverseKW+s.Displacement+s.Cond) || !(s.Volume>0 && s.Area>0 && s.Pitch>0 && s.Defrost>=0 && s.WattsKW>=0 && s.ReverseKW>=0 && s.Displacement>0 && s.Cond>s.Air))
                 throw new ArgumentException("请检查风量、面积、片距、排量及除霜参数。");
+            if(!(s.ShutoffPa>s.DesignPa&&s.DesignPa>0&&s.MetalCapacity>=0&&s.LossKW>=0&&
+                s.Evaporated>=0&&s.Retained>=0&&s.Evaporated+s.Retained<=1&&
+                Number.Valid(s.ShutoffPa+s.MetalCapacity+s.LossKW)))throw new ArgumentException("风机或除霜参数无效。");
             var run=new FrostRun{Air=new MoistAir(s.Air,s.RH)};
             double heat=0,energy=0;
             FrostRow last=null;
@@ -177,11 +206,12 @@ namespace RefpropQuery
                 if(last!=null){
                     heat+=dt*.5*(last.Heat+r.Heat);
                     energy+=dt*.5*(last.Power+r.Power);
-                    double def=r.Mass>0?60*s.Defrost:0;
+                    r.Budget(s);
+                    double def=r.Seconds;
                     double useful=heat-def*s.ReverseKW;
                     r.Average=useful/(time*60+def);
                     r.Cyclic=useful/(energy+def*s.WattsKW);
-                    if(r.Mass>0 && (run.Best==null || r.Average>run.Best.Average))run.Best=r;
+                    if(def>0 && (run.Best==null || r.Average>run.Best.Average))run.Best=r;
                 }else r.Average=r.Cyclic=double.NaN;
                 run.Rows.Add(r);last=r;
                 if(time>=s.Minutes)break;
@@ -215,7 +245,7 @@ namespace RefpropQuery
             for(int j=0;;j++){
                 Progress(elapsed/60,s.Minutes,j);
                 double demand=sign*(s.Set-t);
-                if(elapsed<end && elapsed-change>=s.Interval && (on?demand<=-s.Band:demand>=s.Band)){
+                if(elapsed<end && elapsed>=change+s.Interval && (on?demand<=-s.Band:demand>=s.Band)){
                     on=!on;change=elapsed;
                     if(on)run.Starts++;
                 }
@@ -234,23 +264,35 @@ namespace RefpropQuery
                     Duty=elapsed>0?100*onTime/elapsed:0});
                 if(elapsed>=end)break;
                 double dt=Math.Min(s.Step,end-elapsed);
-                // Heun predictor and corrector, integrating the startup multiplier
-                // analytically over each interval. Electrical input is immediate.
-                double factor=on?StartupMean(age,dt,s.Startup):0;
-                double q=on?Capacity(s,c)*factor:0,p=on?c.Total:0;
-                double predictor=t+dt*(leak+sign*q)/s.Capacity;
-                if(on){
-                    var trial=AtLoad(s,predictor);
-                    q=.5*(q+Capacity(s,trial)*factor);
-                    p=.5*(p+trial.Total);
-                    onTime+=dt;
-                }else{
-                    // No flow during standstill. Relax the last pressure split
-                    // exponentially around its mean with a 90 s equalization time.
+                double unlock=change+s.Interval;
+                if(unlock>elapsed)dt=Math.Min(dt,unlock-elapsed);
+                // Locate the first threshold crossing on the same Heun trajectory
+                // used for storage, power and heat. Commit only the accepted interval.
+                double lower=0,upper=dt,q=0,p=0;
+                for(int k=0;;k++){
+                    double factor=on?StartupMean(age,dt,s.Startup):0;
+                    q=on?Capacity(s,c)*factor:0;p=on?c.Total:0;
+                    double predictor=t+dt*(leak+sign*q)/s.Capacity;
+                    if(on){
+                        var trial=AtLoad(s,predictor);
+                        q=.5*(q+Capacity(s,trial)*factor);
+                        p=.5*(p+trial.Total);
+                    }
+                    double meanLeak=.5*(leak+s.Leak*(s.Ambient-predictor));
+                    double trialT=t+dt*(meanLeak+sign*q)/s.Capacity;
+                    bool cross=(on?-1:1)*sign*(s.Set-trialT)>=s.Band;
+                    if(elapsed<unlock||(!cross&&k==0)||(cross&&upper-lower<1e-7)){
+                        leak=meanLeak;break;
+                    }
+                    if(k>=60)throw new InvalidOperationException("启停事件定位未收敛。");
+                    if(cross)upper=dt;else lower=dt;
+                    dt=upper-lower<1e-7?upper:.5*(upper+lower);
+                }
+                if(on)onTime+=dt;
+                else{
                     double shift=.5*(high-low)*(1-Math.Exp(-dt/90));
                     high-=shift;low+=shift;
                 }
-                leak=.5*(leak+s.Leak*(s.Ambient-predictor));
                 t+=dt*(leak+sign*q)/s.Capacity;
                 electric+=dt*p;delivered+=dt*q;ambient+=dt*leak;
                 elapsed=Math.Min(end,elapsed+dt);

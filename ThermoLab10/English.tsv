@@ -2303,3 +2303,26 @@ ThermoLab    /    REFPROP     ·     工程计算书	ThermoLab / REFPROP · Engi
 阿马里洛天然气	Amarillo gas
 高级 	Adv. 
 带	with
+无重力	Zero gravity
+逆流 · 向下	Counterflow / down
+顺流 · 向下	Parallel / down
+逆流 · 向上	Counterflow / up
+顺流 · 向上	Parallel / up
+未启用除霜	Defrost disabled
+整机㶲损 kW	System exergy loss kW
+风阻 Pa	Air pressure drop Pa
+实际除霜 s	Defrost time s
+供热量 kJ	Heat input kJ
+金属显热 kJ	Metal heating kJ
+霜层显热 kJ	Ice heating kJ
+融霜潜热 kJ	Fusion kJ
+蒸发潜热 kJ	Evaporation kJ
+漏热 kJ	Heat leakage kJ
+余热 kJ	Surplus kJ
+残水 kg	Retained water kg
+排水 kg	Drained water kg
+蒸发 kg	Evaporated kg
+能量残差 kJ	Balance kJ
+除霜时长为下限，按热量需求延长。风机曲线采用 8% 最小开度。	Minimum duration extends to cover melt energy. Minimum fan opening 8%.
+启动时电功率立即建立，停机均压为估算。温控器在步内定位启停事件。	Instant startup power. Estimated equalization. In-step switching.
+不可行点仅供夹点诊断，不报告㶲损与效率。	Pinch violation. Exergy losses and efficiency unavailable.

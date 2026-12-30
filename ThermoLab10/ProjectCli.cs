@@ -78,24 +78,27 @@ namespace RefpropQuery
             if(file==null)throw new ArgumentException("未知工质 "+code);
             return new Fluid{FileName=file,Code=Path.GetFileNameWithoutExtension(file).ToUpperInvariant()};
         }
-        static readonly string[] Fields={"Fluid","Pair","A","B","T","P","D","H","S","U","Q","M","Cp","Cv","W","Viscosity","Conductivity","Surface","Phase","Warnings","JT","KappaT","Beta","IsentropicK"};
-        static object[] Values(Sample sample,string pair){
+        static readonly string[] Fields={"Fluid","Pair","A","B","T","P","D","H","S","U","Q","M","Cp","Cv","W","Viscosity","Conductivity","Surface","Phase","Warnings","JT","KappaT","Beta","IsentropicK","PhaseCode","SolidMarginK","SolidRisk","Metastable"};
+        static object[] Values(Sample sample,string pair,bool strictSolid){
             var s=sample.State;
-            return new object[]{sample.Fluid.Code,pair,sample.A,sample.B,s.T,s.P,s.D,s.H,s.S,s.U,s.Q,s.M,s.Cp,s.Cv,s.W,
-                s.Viscosity,s.Conductivity,s.Surface,s.Phase,string.Join(" ",s.Warnings),s.JT,s.KappaT,s.Beta,s.IsentropicK};
+            double margin;
+            string risk=RefpropNative.FreezeCheck(sample.Fluid.FileName,s.T,s.P,out margin);
+            if(strictSolid&&margin<0)throw new InvalidDataException(risk);
+            return new object[]{sample.Fluid.Code,pair,sample.A,sample.B,s.T,s.P,s.D,s.H,s.S,s.U,s.Q>=0&&s.Q<=1?(object)s.Q:null,s.M,s.Cp,s.Cv,s.W,
+                s.Viscosity,s.Conductivity,s.Surface,s.Phase,string.Join(" ",s.Warnings),s.JT,s.KappaT,s.Beta,s.IsentropicK,s.Q,margin,risk,margin<0};
         }
-        static void Output(string path,List<Sample> rows,string pair,bool single){
+        static void Output(string path,List<Sample> rows,string pair,bool single,bool strictSolid){
             ParallelWorkerPool.Run(rows,pair,CancellationToken.None);
             int fail=rows.FindIndex(s=>s.Error!=null);
             if(fail>=0)throw new InvalidDataException("数据行 "+(fail+1).ToString(Number.Inv)+"  "+rows[fail].Error);
             string ext=Path.GetExtension(path).ToLowerInvariant();
             if(ext==".json"){
-                var points=rows.Select(s=>Fields.Zip(Values(s,pair),(key,value)=>new{key,value})
+                var points=rows.Select(s=>Fields.Zip(Values(s,pair,strictSolid),(key,value)=>new{key,value})
                     .ToDictionary(t=>t.key,t=>t.value is double&&!Number.Valid((double)t.value)?null:t.value)).ToArray();
                 Json(path,single&&points.Length==1?(object)points[0]:points);
             }else if(ext==".xlsx"||ext==".csv"){
                 var sheet=new Sheet(Fields);
-                foreach(var s in rows)sheet.Add(Values(s,pair));
+                foreach(var s in rows)sheet.Add(Values(s,pair,strictSolid));
                 Files.Export(path,sheet);
             }else throw new ArgumentException("输出格式应为 .json、.csv 或 .xlsx。");
         }
@@ -105,8 +108,8 @@ namespace RefpropQuery
                 if(args.Length<2||args.Length%2!=0)throw new ArgumentException("用法  /cli point|batch|cycle|network --参数 值");
                 var options=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
                 string op=args[1].ToLowerInvariant();
-                string[] keys=op=="network"?new[]{"--spec","--out"}:op=="cycle"?new[]{"--spec","--out","--pdf"}:op=="point"?new[]{"--fluid","--pair","--a","--b","--out"}:
-                    op=="batch"?new[]{"--fluid","--pair","--in","--out"}:new string[0];
+                string[] keys=op=="network"?new[]{"--spec","--out"}:op=="cycle"?new[]{"--spec","--out","--pdf"}:op=="point"?new[]{"--fluid","--solid","--pair","--a","--b","--out"}:
+                    op=="batch"?new[]{"--fluid","--solid","--pair","--in","--out"}:new string[0];
                 for(int i=2;i<args.Length;i+=2){
                     if(!keys.Contains(args[i],StringComparer.OrdinalIgnoreCase))throw new ArgumentException("未知参数 "+args[i]);
                     options.Add(args[i],args[i+1]);
@@ -172,7 +175,10 @@ namespace RefpropQuery
                         }
                         if(rows.Count==0)throw new InvalidDataException("输入没有数据行。");
                     }
-                    Output(output,rows,pair,op=="point");
+                    string solid;
+                if(!options.TryGetValue("--solid",out solid))solid="strict";
+                if(solid!="strict"&&solid!="research")throw new ArgumentException("--solid strict|research");
+                Output(output,rows,pair,op=="point",solid=="strict");
                 }
                 return 0;
             }catch(Exception ex){Console.Error.WriteLine("ThermoLab  "+ex.GetBaseException().Message);return 1;}

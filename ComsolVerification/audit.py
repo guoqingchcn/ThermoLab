@@ -55,7 +55,7 @@ def verify_source(ids):
 
 def audit(tabs, publish=False):
     schema=json.dumps([(x["name"],x["header"]) for x in tabs],ensure_ascii=False).encode()
-    require(hashlib.sha256(schema).hexdigest()=="e8fd7418d0cf6c8443b3d8a6984139ee764cdc4ac1d2d30347f2ebfba2b17cb5","nine worksheet schemas")
+    require(hashlib.sha256(schema).hexdigest()=="9e978d6ac3da22271a1d7ceff9c41d019475e8cdd98898b2c710e71161cf6c51","nine worksheet schemas")
     design={}
     local_mass={}
     
@@ -74,7 +74,12 @@ def audit(tabs, publish=False):
     baseline = read('bin/baseline.txt').strip()
     sources = [Path(line.strip('"')) for line in read('bin/production.rsp').splitlines()]
     require(all(path.parent.name == baseline for path in sources), 'source paths')
+    require(baseline=="ThermoLab10" and set(p.resolve() for p in sources)==
+            set(p.resolve() for p in Path("../ThermoLab10").glob("*.cs") if not p.name.endswith("Checks.cs")), "production inputs")
+    files.extend(["../ThermoLab10/English.tsv","../ThermoLab10/assets/ThermoLab.png"])
     files.extend(sources)
+    files.extend(sorted(Path("results/tables").glob("*.csv")))
+    files.append("results/tables/academic_tables.tex")
     records = []
     probe = re.search(r'CV ([0-9a-f]{32}) ', read('jobs/LicenseProbe.java'))
     require(probe and json.loads(read('logs/LicenseProbe.trace').splitlines()[-1]) == cap, 'probe trace')
@@ -177,6 +182,20 @@ def audit(tabs, publish=False):
                 reported=next(r for r in tabs[0]["rows"] if r[:2]==[key,"COMSOL"])
                 outlet=y[7 if i in (2,6,7,8) else 6]
                 require(all(math.isclose(reported[k],v,rel_tol=1e-10) for k,v in [(2,q),(4,p),(6,outlet)]),key+" summary")
+                for item in tabs[0]["rows"]:
+                    if item[0]!=key:continue
+                    require(abs(item[4]-sum(item[10:14]))<1e-7 and abs(item[13])<1e-5,key+" pressure decomposition")
+                    rt=(entry[3]-item[6])/math.log((entry[3]-entry[10])/(item[6]-entry[10]))/item[2]
+                    require(math.isclose(item[8],rt,rel_tol=1e-8),key+" thermal resistance")
+                    if item[1]!="COMSOL":
+                        require(all(abs(item[k+1]-100*(item[k]/reported[k]-1))<1e-8 for k in (2,4,8))
+                                and abs(item[7]-item[6]+outlet)<1e-8,key+" signed deviations")
+                if i==7:
+                    def integral(values):
+                        return (values[0]+values[-1]+4*sum(values[1::2])+2*sum(values[2:-1:2]))/(3*(len(values)-1))
+                    density=[float(line.split(",")[5]) for line in data]
+                    mean=[integral([k/32*density[j*81+k] for k in range(65)]) for j in range(201)]
+                    require(abs(reported[12]+9.80665*entry[7]*(integral(mean)-density[0]))<1e-7,"FEM gravity")
                 if i==6:
                     reference={2:9e6,3:328.15,4:.002,5:0,6:.0005,7:.4,8:16.2,9:2500,10:298.15,12:18000}
                     require(all(math.isclose(entry[k],v,rel_tol=1e-7) for k,v in reference.items()),"Case6 design inputs")

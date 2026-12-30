@@ -280,7 +280,7 @@ namespace RefpropQuery
             }
             var p=blocks[3];
             Ui.L(p,"管内流向",2,34,85,28,9);
-            tubeOrientation=Ui.C(p,90,34,146,"水平流道","竖直向下流","竖直向上流");
+            tubeOrientation=Ui.C(p,90,34,146,"水平流道","竖直向下流","竖直向上流","无重力");
             tubeCorrections=Ui.Put(p,new CheckBox{Text="入口发展段与壁温黏度修正\r\n(Hausen + Sieder-Tate)"},2,68,234,55);
             tubeLayers=Ui.Put(p,new CheckBox{Text="超临界径向分层与浮升力修正\r\n(Jackson + Gr_ρ)"},2,125,234,66);
             tubeLayers.CheckedChanged+=delegate{InvalidateDesign(1);};
@@ -569,7 +569,7 @@ namespace RefpropQuery
                 }else if(k==1){
                     tubeResult=null;
                     var a=tubeFields.Select(FieldValue).ToArray();
-                    var spec=new TubeInput{File=designFluid.FileName,SupercriticalStratification=tubeLayers.Checked,Orientation=tubeOrientation.SelectedIndex,
+                    var spec=new TubeInput{File=designFluid.FileName,SupercriticalStratification=tubeLayers.Checked,Orientation=tubeOrientation.SelectedIndex%3,ZeroGravity=tubeOrientation.SelectedIndex==3,
                         EntranceAndViscosity=tubeCorrections.Checked,Height=FieldValue(channelHeight)*.001,Tubes=Whole(a[0]),Diameter=a[1]*.001,Wall=a[2]*.001,
                         Length=a[3],Roughness=a[4]*1e-6,Metal=a[5],ExternalH=a[6],Flow=a[7],Pressure=a[8],Enthalpy=a[9],
                         ExternalT=a[10]+273.15,ExternalFlow=a[11],ExternalCp=a[12],Cells=Whole(a[13])};
@@ -577,12 +577,12 @@ namespace RefpropQuery
                     token.ThrowIfCancellationRequested();
                     tubeResult=result;
                     var sheet=new Sheet("管长 m","相态","制冷剂 °C","内壁 °C","外侧 °C","h W/(m²·K)","压力 kPa","累计 ΔP kPa","梯度 kPa/m","焓 kJ/kg","干度","σ N/m","摩擦 kPa","加速 kPa",
-                        "ρ_w/ρ_b","cp_bar/cp_b","Ri (Gr/Re²)","Bo*","壁面密度 kg/m³","拟临界温度 K","重力 kPa","物性取值温度 K");
+                        "ρ_w/ρ_b","cp_bar/cp_b","Ri (Gr/Re²)","Bo*","壁面密度 kg/m³","拟临界温度 K","重力 kPa","物性取值温度 K","Bo* ∫ρ","Bo* effective");
                     foreach(var n in result.Nodes){
                         var r=n.State;
                         sheet.Add(n.Z,r.Phase,r.T-273.15,n.Wall-273.15,n.Outer-273.15,n.Htc,r.P,spec.Pressure-r.P,n.Gradient,r.H,
                             r.TwoPhase?r.Q:double.NaN,r.Surface,n.Friction,n.Accel,
-                            n.RhoWallRatio,n.CpBarRatio,n.Richardson,n.BuoyancyBo,n.WallDensity,n.Tpc,n.Gravity,n.PropertyTemperature);
+                            n.RhoWallRatio,n.CpBarRatio,n.Richardson,n.BuoyancyBo,n.WallDensity,n.Tpc,n.Gravity,n.PropertyTemperature,n.IntegralBo,n.EffectiveBo);
                     }
                     reports[k]=designFluid.Code+"    Q "+Number.Show(result.Duty,6)+" kW    ΔP "+Number.Show(result.Drop,6)+
                         " kPa    UA "+Number.Show(result.UA,6)+" W/K    平均 h "+Number.Show(result.MeanH,5)+" W/(m²·K)\r\n出口 "+
@@ -634,7 +634,7 @@ namespace RefpropQuery
             achpKind=Ui.C(host,1,0,248,"人字波纹板式换热器 BPHE","空调湿空气除湿盘管 Wet-Coil");
             var bp=Ui.Put(host,new Panel{AutoScroll=true},0,38,260,host.Height-38,Ui.All);
             var wc=Ui.Put(host,new Panel{AutoScroll=true,Visible=false},0,38,260,host.Height-38,Ui.All);
-            plateDirection=Ui.C(bp,2,0,233,"逆流","顺流");
+            plateDirection=Ui.C(bp,2,0,233,"逆流","顺流","逆流 · 向下","顺流 · 向下","逆流 · 向上","顺流 · 向上");
             plateFields=Fields(bp,115,"板片数|板宽 mm|端口中心距 mm|板间距 mm|波纹角 β °|面积放大系数|板厚 mm|板导热 W/(m·K)|入口绝压 kPa|入口焓 kJ/kg|制冷剂 kg/s|外侧入口 °C|外侧 kg/s|外侧 Cp J/(kg·K)|外侧黏度 mPa·s|外侧导热 W/(m·K)|外侧密度 kg/m³|微元数",
                 "15|80|120|2|60|1.17|0.4|16.2|350|250|0.055|22|0.35|4180|1|0.6|998|48");
             Ui.B(bp,"蒸发示例",2,35,233,()=>PlateExample(false));
@@ -669,16 +669,17 @@ namespace RefpropQuery
         {
             if(achpKind.SelectedIndex==0){
                 var a=plateFields.Select(FieldValue).ToArray();
-                var s=new PlateSpec{File=designFluid.FileName,Counter=plateDirection.SelectedIndex==0,Plates=Whole(a[0]),
+                var s=new PlateSpec{File=designFluid.FileName,Counter=plateDirection.SelectedIndex%2==0,
+                    Inclination=new[]{0,-90,90}[plateDirection.SelectedIndex/2],Plates=Whole(a[0]),
                     Width=a[1]*.001,Length=a[2]*.001,Gap=a[3]*.001,Beta=a[4],Phi=a[5],Wall=a[6]*.001,Metal=a[7],
                     Pressure=a[8],Enthalpy=a[9],Flow=a[10],ExternalT=a[11],ExternalFlow=a[12],ExternalCp=a[13],
                     ExternalMu=a[14]*.001,ExternalK=a[15],ExternalDensity=a[16],Cells=Whole(a[17])};
                 var b=await Task.Run(()=>PlateExchangerSolver.Run(s,token),token);
                 token.ThrowIfCancellationRequested();
                 var data=new Sheet("板长 m","制冷剂 °C","外侧 °C","热流 W/m²","制冷剂 h W/(m²·K)","总 U W/(m²·K)",
-                    "累计 ΔP kPa","摩擦 kPa","加速 kPa","绝压 kPa","焓 kJ/kg","干度","相态");
+                    "累计 ΔP kPa","摩擦 kPa","加速 kPa","绝压 kPa","焓 kJ/kg","干度","相态","重力 kPa");
                 foreach(var v in b.Cells)data.Add(v.Z,v.State.T-273.15,v.External,v.Flux,v.Htc,v.U,v.Drop,
-                    v.Friction,v.Accel,v.State.P,v.State.H,v.State.TwoPhase?v.State.Q:double.NaN,v.State.Phase);
+                    v.Friction,v.Accel,v.State.P,v.State.H,v.State.TwoPhase?v.State.Q:double.NaN,v.State.Phase,v.Gravity);
                 tables[3]=data;
                 reports[3]="BPHE "+Locale.Option(plateDirection)+"   Q "+D5(b.Duty)+" kW   ΔP "+D5(b.Drop)+" kPa   面积 "+D5(b.Area)+
                     " m²   平均 U / h "+D5(b.MeanU)+" / "+D5(b.MeanH)+" W/(m²·K)\r\n出口 "+D5(b.Outlet.T-273.15)+" °C   "+D5(b.Outlet.P)+

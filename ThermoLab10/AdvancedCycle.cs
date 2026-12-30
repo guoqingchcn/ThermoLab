@@ -50,7 +50,7 @@ namespace RefpropQuery
         internal double Volumetric {get{return Cold*Suction.D/Main;}}
         internal bool Gas {get{return Spec.Kind==Topology.GasCooler;}}
         internal bool Evi {get{return Spec.Kind==Topology.Flash||Spec.Kind==Topology.Economizer;}}
-        internal bool Feasible {get{return Cond.Pinch>0&&Evap.Pinch>0;}}
+        internal bool Feasible {get{return Cond.Pinch>1e-6&&Evap.Pinch>1e-6;}}
         internal SortedDictionary<double,double> Search=new SortedDictionary<double,double>();
         internal Dictionary<string,StatePoint> Points=new Dictionary<string,StatePoint>();
         internal List<AdvPath> Paths=new List<AdvPath>();
@@ -128,6 +128,7 @@ namespace RefpropQuery
 
         internal AdvCycleResult Run(AdvCycleSpec input,bool paths=true)
         {
+            int epoch=RefpropNative.ReferenceEpoch;
             s=input.Copy();s.Validate();
             r=null;branch=null;detail=false;
             if(limits==null)limits=RefpropNative.Limits(file);
@@ -155,7 +156,13 @@ namespace RefpropQuery
                 Func<double,double> score=delegate(double trial){
                     double val;
                     if(trace.TryGetValue(trial,out val))return val;
-                    try{val=Evaluate(trial).COP;}
+                    try{
+                        detail=true;
+                        Evaluate(trial);
+                        External(false);
+                        val=r.Feasible?r.COP:double.NegativeInfinity;
+                        if(!r.Feasible)error="外侧温差交叉";
+                    }
                     catch(OperationCanceledException){throw;}
                     catch(Exception ex){error=ex.Message;val=double.NegativeInfinity;}
                     trace[trial]=val;return val;
@@ -166,7 +173,13 @@ namespace RefpropQuery
                 var seed=trace.OrderByDescending(t=>t.Value).First();
                 if(!Number.Valid(seed.Value))throw new InvalidOperationException("没有可行压力点。"+error);
                 double width=(b-a)/n;
-                Maximize(score,Math.Max(a,seed.Key-width),Math.Min(b,seed.Key+width),seed.Key,.025);
+                var grid=trace.ToArray();
+                for(int k=0;k<grid.Length;k++){
+                    var point=grid[k];
+                    if(!Number.Valid(point.Value))continue;
+                    if(k>0&&grid[k-1].Value>point.Value||k+1<grid.Length&&grid[k+1].Value>point.Value)continue;
+                    Maximize(score,Math.Max(a,point.Key-width),Math.Min(b,point.Key+width),point.Key,.001);
+                }
                 p=trace.OrderByDescending(t=>t.Value).First().Key;
             }
             else if(gas && !(p>crit.P && p<=limits.MaxP))throw new ArgumentException("手动高压须高于临界压力且不超过模型上限。");
@@ -189,6 +202,7 @@ namespace RefpropQuery
             if(paths)Connect();
             if(!r.Feasible)r.Notes.Add("外侧温差交叉，负荷不可实现。请调整入口温度或热容流率。");
             r.Exergy=ExergyAnalyzer.Analyze(r);
+            RefpropNative.EnsureEpoch(epoch);
             return r;
         }
 
@@ -221,6 +235,11 @@ namespace RefpropQuery
                     r.Liquid=split.L;r.Injection=split.V;
                     fraction=r.Throttle.Q;
                     r.SpeciesError=split.Residual;
+                    for(int k=0;k<split.Feed.Mass.Length;k++){
+                        double recombined=(1-fraction)*split.Liquid.Mass[k]+fraction*split.Vapor.Mass[k];
+                        r.SpeciesError=Math.Max(r.SpeciesError,Math.Abs(recombined-split.Feed.Mass[k]));
+                    }
+                    if(!Number.Valid(r.SpeciesError))throw new InvalidOperationException("分相组分衡算无效。");
                     if(split.Liquid.Names.Length>1){
                         branch=split.Liquid;
                         lowDew=F("TQ",s.Evap+K,1,branch);
@@ -302,7 +321,7 @@ namespace RefpropQuery
                 }
                 min=Math.Min(min,next);prev=last;last=next;
             }
-            if(!(min>0))throw new ArgumentException("内部换热温差交叉，请降低效能或提高端差。");
+            if(!(min>1e-6))throw new ArgumentException("内部换热温差交叉，请降低效能或提高端差。");
             r.InternalPinch=min;
         }
 

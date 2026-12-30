@@ -42,7 +42,7 @@ Along an axial control volume $\Delta z$ of a channel with hydraulic diameter $D
 
 $$\dot{m} = \rho u_m A_c = \text{const.}$$
 
-$$-\frac{\mathrm{d}p}{\mathrm{d}z} = \underbrace{f \frac{\rho u_m^2}{2 D_h}}_{\text{viscous friction}} + \underbrace{\frac{\mathrm{d}}{\mathrm{d}z}\left(\rho u_m^2\right)}_{\text{momentum acceleration}} \pm \underbrace{\rho g \sin\theta}_{\text{hydrostatic head}}$$
+$$-\frac{\mathrm{d}p}{\mathrm{d}z} = \underbrace{f \frac{\rho u_m^2}{2 D_h}}_{\text{viscous friction}} + \underbrace{\frac{\mathrm{d}}{\mathrm{d}z}\left(\beta_m \rho u_m^2\right)}_{\text{momentum acceleration}} + \underbrace{\bar{\rho}_A g \sin\theta}_{\text{hydrostatic head}}$$
 
 $$\dot{m}\frac{\mathrm{d}h}{\mathrm{d}z} = -q''_w P_w, \qquad q''_w = \frac{T_b - T_\infty}{R''_{\mathrm{conv,i}} + R''_{\mathrm{wall}} + R''_{\mathrm{conv,o}}}$$
 
@@ -51,7 +51,9 @@ where the cylindrical wall radial conduction resistance per unit inner surface a
 ### 2.2 Non-Circular Microchannel & Supercritical Closures
 
 - **Rectangular Microchannel Aspect-Ratio Closure (Shah & London, 1978)**: For laminar flow in rectangular ducts of aspect ratio $\alpha^* = H / W \in (0, 1]$, aspect-ratio-dependent Poiseuille numbers $\mathrm{Po}(\alpha^*) = f\mathrm{Re}$ and fully developed Nusselt numbers $\mathrm{Nu}_{\mathrm{fd}}(\alpha^*)$ replace circular-tube baselines.
-- **Supercritical Radial Property Stratification & Buoyancy Correction**: Across the pseudocritical region ($p = 9.0\text{ MPa}$, $T_{\mathrm{pc}} = 313.15\text{ K}$ for $\mathrm{CO_2}$, with $c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$), bulk-to-wall property ratios $\left(\bar{c}_p / c_{p,b}\right)^n$, $\left(\rho_w / \rho_b\right)^m$, and the buoyancy parameter $\mathrm{Bo}^* = \mathrm{Gr}^* / (\mathrm{Re}^{3.425}\mathrm{Pr}^{0.8})$ account for radial property stratification and buoyancy-assisted flow distortion.
+- **Supercritical Radial Property Stratification & Buoyancy Correction**: Across the pseudocritical region ($p = 9.0\text{ MPa}$, $T_{\mathrm{pc}} = 313.15\text{ K}$ for $\mathrm{CO_2}$, with $c_{p,\max} = 12.833\text{ kJ}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$), bulk-to-wall property ratios $\left(\bar{c}_p / c_{p,b}\right)^n$, $\left(\rho_w / \rho_b\right)^m$, and the buoyancy parameter $\mathrm{Bo}^* = \mathrm{Gr}_{\rho,w} / (\mathrm{Re}^{2.7}\mathrm{Pr}^{0.5})$ account for radial property stratification and buoyancy-assisted flow distortion.
+
+A positive pressure drop is inlet minus outlet. Inclination is positive uphill. $\bar{\rho}_A$ denotes area-mean density and $\beta_m$ the momentum correction factor. For stratified laminar supercritical flow in round tubes, $x=(r/R)^2$ and $u/U=2(1-x)[1+a(x-1/3)]$ give $\beta_m=4/3-2a/9+8a^2/135$. Axial buoyancy and viscous development determine $a$, which vanishes in zero gravity. The export distinguishes wall-density, temperature-integrated and gravity-enabled buoyancy indicators.
 
 <p align="center">
   <img src="ComsolVerification/results/CO2_REFPROP.png" alt="Supercritical CO2 Thermophysical Properties at 9.0 MPa" width="82%" />
@@ -90,7 +92,7 @@ Relative deviation is defined as $\delta_X = 100 \times (X_{\mathrm{1D}} / X_{\m
 | | | 1D Baseline | 1.0825 | −3.57 | 3.513 | −11.69 | 296.927 | 10.3739 | +12.56 |
 | `Case2_SupercriticalCO2` | Supercritical $\mathrm{CO_2}$ laminar (9 MPa) | 2D FEM (Refined) | 1.9849 | — | 65.665 | — | 304.482 | 7.6654 | — |
 | | | 1D Baseline | 1.7011 | −14.30 | 50.871 | −22.53 | 308.782 | 10.9762 | +43.19 |
-| | | **1D Stratified–Buoyancy** | **2.0248** | **+2.01** | **64.628** | **−1.58** | **303.745** | **7.1774** | **−6.37** |
+| | | **1D Stratified–Buoyancy** | **2.0087** | **+1.20** | **64.551** | **−1.70** | **304.048** | **7.3769** | **−3.76** |
 | `Case3_3DMicrochannel` | 3D rectangular microchannel (2:1) | 3D FEM (Refined) | −0.1196 | — | 28.572 | — | 308.393 | 119.2911 | — |
 | | | 1D Baseline | −0.1221 | +2.08 | 28.791 | +0.77 | 308.604 | 115.7429 | −2.97 |
 | | | **1D Shah–London** | **−0.1205** | **+0.71** | **27.978** | **−2.08** | **308.464** | **118.0729** | **−1.02** |
@@ -101,10 +103,12 @@ Relative deviation is defined as $\delta_X = 100 \times (X_{\mathrm{1D}} / X_{\m
 | | | **1D Stratified–Buoyancy** | **69.1497** | **+1.90** | **219.471** | **+0.08** | **310.840** | **0.2909** | **−2.63** |
 | `Case7_BuoyancySupercriticalCO2` | Vertical downward supercritical $\mathrm{CO_2}$ | 2D FEM (Refined) | 1.2869 | — | −26.261 | — | 319.912 | 19.9407 | — |
 | | | 1D Baseline | 0.9701 | −24.62 | 11.650 | −144.36 | 321.533 | 27.3739 | +37.28 |
-| | | **1D Stratified–Buoyancy** | **1.2421** | **−3.48** | **−35.453** | **+35.00** | **320.125** | **20.7551** | **+4.08** |
+| | | **1D Stratified–Buoyancy** | **1.2658** | **−1.64** | **−25.610** | **−2.48** | **320.014** | **20.3173** | **+1.89** |
 | `Case7_ZeroGravity` | Vertical zero-gravity reference | 2D FEM (Refined) | 1.2021 | — | 11.449 | — | 320.321 | 21.5360 | — |
 | | | 1D Baseline | 0.9701 | −19.30 | 11.650 | +1.75 | 321.533 | 27.3739 | +27.11 |
-| | | **1D Stratified–Buoyancy** | **1.2175** | **+1.28** | **12.602** | **+10.07** | **320.244** | **21.2284** | **−1.43** |
+| | | **1D Stratified–Buoyancy** | **1.2175** | **+1.28** | **11.927** | **+4.18** | **320.244** | **21.2284** | **−1.43** |
+
+The 1D baseline updates bulk properties in every cell. Reported vertical pressure differences subtract the inlet-density column. The property solver uses absolute pressure. The FEM remainder after removing momentum and reduced gravity includes end effects. The refined Case 6 outlet of 311.073 K falls outside the 303–308 K design range.
 
 ### 3.3 Representative Field Contours & Radial Buoyancy Distortion
 
@@ -127,7 +131,7 @@ Relative deviation is defined as $\delta_X = 100 \times (X_{\mathrm{1D}} / X_{\m
 - **LaTeX Manuscript Tables (`\usepackage{booktabs}`)**: [academic_tables.tex](ComsolVerification/results/tables/academic_tables.tex)
 - **Standardized SI CSV Datasets**: [Table1_Overall_Validation.csv](ComsolVerification/results/tables/Table1_Overall_Validation.csv) · [Table2_Grid_Independence.csv](ComsolVerification/results/tables/Table2_Grid_Independence.csv) · [Table3_Operating_Conditions.csv](ComsolVerification/results/tables/Table3_Operating_Conditions.csv)
 - **Booktabs-Formatted Excel Workbook**: [COMSOL_vs_ThermoLab_Validation.xlsx](ComsolVerification/results/COMSOL_vs_ThermoLab_Validation.xlsx)
-- **SHA-256 Evidence Manifest (190 Artifacts)**: [evidence.json](ComsolVerification/results/evidence.json)
+- **SHA-256 Evidence Manifest (202 Artifacts)**: [evidence.json](ComsolVerification/results/evidence.json)
 
 ---
 
@@ -169,6 +173,10 @@ ThermoLab/
 - **OS & Compiler (Build from Source)**: Windows 10 / 11 (x64) with built-in .NET Framework 4.x (`csc.exe`; Visual Studio is not required).
 - **Thermophysical Property Backend**: Licensed installation of **NIST REFPROP 10.0** (providing `REFPRP64.DLL`, `FLUIDS\`, and `MIXTURES\`). At startup, ThermoLab resolves REFPROP automatically in priority order: `REFPROP_ROOT` → `RPPREFIX` → `<AppDir>\REFPROP\` → `<AppDir>\` → `C:\` / `D:\` / `E:\Program Files (x86)\REFPROP` → `Program Files\REFPROP`. *No proprietary NIST REFPROP binaries or fluid files are redistributed in this repository.*
 - **Optional Pipelines**: `python installer/build_msi.py` rebuilds the x64 MSI package (Python 3.12 + Windows `makecab.exe`); `ComsolVerification/report.py` regenerates the academic figures and monograph (`numpy`, `reportlab`, `pypdf`, `Pillow`, `openpyxl`, `pdftoppm`).
+
+Point and batch queries default to strict solid-phase checks. Use --solid research for metastable states. Single-phase quality is blank and the phase code is separate. The defrost duration is a minimum and increases when heat input is insufficient. Inventory integration assumes uniform duty per unit internal volume. Use an ASCII installation path for REFPROP.
+
+Use Python 3.12 x64 and `python installer/build_msi.py --verify-only` to verify the four embedded files and the [installer SHA-256](installer/dist/ThermoLab-0.1.0-x64.msi.sha256).
 
 ### Build & Self-Test
 

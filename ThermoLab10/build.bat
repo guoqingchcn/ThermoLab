@@ -13,7 +13,7 @@ if not exist bin\benchmarks mkdir bin\benchmarks
 copy /Y benchmarks\benchmarks.json bin\benchmarks\benchmarks.json >nul
 if errorlevel 1 exit /b 1
 if /i not "%1"=="test" exit /b 0
-"%CSC%" %OPTS% /define:CHECKS /target:exe /out:bin\Checks.exe /main:RefpropQuery.Checks %SRC% Checks.cs CycleChecks.cs ProfessionalChecks.cs Stage2Checks.cs Stage3Checks.cs Stage4Checks.cs Stage5Checks.cs UnifiedChecks.cs BenchmarkChecks.cs AchpChecks.cs NetworkPfdChecks.cs V7IntegrationChecks.cs V8Checks.cs V9Checks.cs V10ModernUiChecks.cs
+"%CSC%" %OPTS% /define:CHECKS /target:exe /out:bin\Checks.exe /main:RefpropQuery.Checks %SRC% Checks.cs AuditRegressionChecks.cs CycleChecks.cs ProfessionalChecks.cs Stage2Checks.cs Stage3Checks.cs Stage4Checks.cs Stage5Checks.cs UnifiedChecks.cs BenchmarkChecks.cs AchpChecks.cs NetworkPfdChecks.cs V7IntegrationChecks.cs V8Checks.cs V9Checks.cs V10ModernUiChecks.cs
 if errorlevel 1 exit /b 1
 bin\Checks.exe %2
 exit /b %errorlevel%

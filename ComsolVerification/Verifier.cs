@@ -70,7 +70,7 @@ namespace RefpropQuery {
  foreach(int i in new[]{2,6,7,8}){
  var s=Spec(i);s.SupercriticalStratification=true;s.ZeroGravity=i==8;s.Orientation=i>=7?1:0;
  var r=new TubeExchangerSolver(s).Run(CancellationToken.None);
- Console.WriteLine("{0} Q={1:G8} P={2:G8} out={3:G8} Tpc={4:G8} Ri={5:G8} fr={6:G8} acc={7:G8} gravity={8:G8}",i,-1000*r.Duty,1000*r.Drop,r.Outlet.T,r.Nodes[0].Tpc,r.Nodes.Max(n=>n.Richardson),1000*r.Nodes.Sum(n=>n.Friction),1000*r.Nodes.Sum(n=>n.Accel),1000*r.Nodes.Sum(n=>n.Gravity));
+ Console.WriteLine("{0} Q={1:G8} P={2:G8} out={3:G8} Tpc={4:G8} Ri={5:G8} fr={6:G8} acc={7:G8} gravity={8:G8}",i,-1000*r.Duty,1000*r.ReducedDrop,r.Outlet.T,r.Nodes[0].Tpc,r.Nodes.Max(n=>n.Richardson),1000*r.Nodes.Sum(n=>n.Friction),1000*r.Nodes.Sum(n=>n.Accel),1000*(r.Nodes.Sum(n=>n.Gravity)-r.ReferenceHead));
  }
  return 0;}
  if(args.Length==1&&args[0]=="/compare")return Compare();

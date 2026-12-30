@@ -48,6 +48,8 @@ namespace RefpropQuery
         internal NetComponent[] Components;
         internal int Iterations,Equations,Unknowns;
         internal double Norm,Cold,Heat,Work,Electric,ExergyResidual,EnergyResidual;
+        internal bool Converged;
+        internal double TotalDestroyed {get{return Auxiliary+Components.Sum(c=>c.ExergyLossKW);}}
         internal double COP {get{return Cold/(Electric+Auxiliary);}}
         internal FlowsheetNetwork Copy(){
             var json=new JavaScriptSerializer();
@@ -144,6 +146,7 @@ namespace RefpropQuery
     internal sealed class NetFlash
     {
         internal readonly CancellationToken Token;
+        readonly int epoch=RefpropNative.ReferenceEpoch;
         readonly Dictionary<string,StatePoint> cache=new Dictionary<string,StatePoint>();
         readonly FastFluidTable table;
         internal NetFlash(CancellationToken token,FastFluidTable proxy=null){Token=token;table=proxy;}
@@ -162,6 +165,7 @@ namespace RefpropQuery
         internal void ReleaseCache(){cache.Clear();}
         internal StatePoint Get(string file,string pair,double x,double y){
             Token.ThrowIfCancellationRequested();
+            RefpropNative.EnsureEpoch(epoch);
             string key=file+"|"+pair+x.ToString("R",Number.Inv)+"/"+y.ToString("R",Number.Inv);
             StatePoint z;
             if(cache.TryGetValue(key,out z))return z;
@@ -279,6 +283,22 @@ namespace RefpropQuery
     }
     internal sealed class RegeneratorUnit:NetComponent
     {
+        internal override void Finish(NetStream[] s){
+            var h=s[In[0]];var c=s[In[1]];var x=s[Out[0]];var y=s[Out[1]];
+            Func<double,double> gap=z=>F.Get(h.File,"PH",x.P+z*(h.P-x.P),x.H+z*(h.H-x.H)).T-
+                F.Get(c.File,"PH",c.P+z*(y.P-c.P),c.H+z*(y.H-c.H)).T;
+            double prev=gap(0),last=prev,min=prev;
+            for(int j=1;j<=64;j++){
+                double v=gap(j/64.0);
+                if(j>1&&last<=prev&&last<v){
+                    double z=AdvCycleSolver.Maximize(a=>-gap(a),(j-2)/64.0,j/64.0,(j-1)/64.0,1e-7);
+                    min=Math.Min(min,gap(z));
+                }
+                min=Math.Min(min,v);prev=last;last=v;
+            }
+            if(!(min>1e-6))throw new InvalidOperationException(U.Name+" 回热夹点非正或裕量不足");
+            base.Finish(s);
+        }
         internal override void AddEquations(NetStream[] s,List<double> r){
             var h=s[In[0]];var c=s[In[1]];var x=s[Out[0]];var y=s[Out[1]];
             Mass(r,x.Flow-h.Flow);Mass(r,y.Flow-c.Flow,1);
@@ -368,10 +388,16 @@ namespace RefpropQuery
         // In a closed circuit the sum of all continuity rows vanishes. Remove
         // one row per connected mass circuit, treating recuperator sides separately.
         internal void Prepare(bool requireSquare=true){
-            if(s==null||s.Length<2||s.Length>300||g.Units==null||g.Anchors==null||g.Auxiliary<0)
+            if(s==null||s.Length<2||s.Length>300||g.Units==null||g.Anchors==null||!Number.Valid(g.Auxiliary)||g.Auxiliary<0)
                 throw new Exception("检查流股数 (2–300)、设备、约束及辅机功率");
             if(s.Any(a=>a==null||string.IsNullOrWhiteSpace(a.File)||string.IsNullOrWhiteSpace(a.Name))||
                 s.Select(a=>a.Id).Distinct().Count()!=s.Length)throw new Exception("流股编号须唯一，名称与工质不能为空");
+            foreach(var u in g.Units)
+                if(new[]{u.Drop,u.ColdDrop,u.Efficiency,u.Drive,u.Vol,u.Rpm,u.Displacement,u.Offset,u.Duty,
+                    u.UA,u.External,u.Capacity,u.Effect,u.Ratio}.Any(v=>!Number.Valid(v)))
+                    throw new ArgumentException(u.Name+" 参数非有限");
+            if(s.Any(v=>!Number.Valid(v.Flow)||!Number.Valid(v.P)||!Number.Valid(v.H)))
+                throw new ArgumentException("流股初值非有限");
             g.Components=g.Units.Select(u=>NetComponent.Make(u,f)).ToArray();
             source=new NetComponent[s.Length];
             var sink=new bool[s.Length];
@@ -405,12 +431,88 @@ namespace RefpropQuery
                     throw new Exception(source[a.Stream].U.Name+" 已指定换热量，请把重复的负荷锚点改为流量或出口焓约束。");
             }
             g.Unknowns=3*s.Length;g.Equations=count+g.Anchors.Count;
+            if(g.Unknowns==g.Equations)CheckIndependence();
             if(!requireSquare)return;
             if(g.Unknowns!=g.Equations)throw new Exception("网络自由度"+(g.Unknowns>g.Equations?"欠定":"超定")+
                 "，未知数 "+g.Unknowns+"，独立方程 "+g.Equations+"，请"+(g.Unknowns>g.Equations?"增加":"移除")+
                 Math.Abs(g.Unknowns-g.Equations)+" 个约束（压力、流量或负荷）");
         }
+        // Eliminate linear equalities first, including the affine pressure
+        // offsets. A zero row with a nonzero RHS is inconsistent.
+        void CheckIndependence(){
+            int n=s.Length;
+            var basis=new double[3*n][];
+            Action<double[],string> insert=delegate(double[] row,string label){
+                for(int j=0;j<3*n;j++){
+                    double v=row[j];
+                    if(Math.Abs(v)<1e-12)continue;
+                    if(basis[j]==null){
+                        for(int k=j;k<=3*n;k++)row[k]/=v;
+                        basis[j]=row;return;
+                    }
+                    for(int k=j;k<=3*n;k++)row[k]-=v*basis[j][k];
+                }
+                throw new InvalidOperationException(label+(Math.Abs(row[3*n])>1e-8?" 冲突":" 重复")+"约束，子图欠定");
+            };
+            Action<int,int,int,double> link=(i,j,col,offset)=>{
+                var row=new double[3*n+1];row[3*i+col]++;row[3*j+col]--;row[3*n]=offset;
+                insert(row,s[i].Name);
+            };
+            int[] groups=Enumerable.Range(0,n).ToArray();
+            var balance=new int[n];
+            foreach(var unit in g.Components){
+                var u=unit.U;int i=u.In[0],j=u.Out[0];
+                foreach(int port in u.In.Concat(u.Out)){
+                    int old=groups[port];
+                    for(int k=0;k<n;k++)if(groups[k]==old)groups[k]=groups[i];
+                }
+                for(int side=0;side<(unit is RegeneratorUnit?2:1);side++){
+                    if(unit.OmitMass[side])continue;
+                    var mass=new double[3*n+1];
+                    if(unit is RegeneratorUnit){mass[3*u.In[side]]++;mass[3*u.Out[side]]--;}
+                    else{foreach(int a in u.In)mass[3*a]++;foreach(int a in u.Out)mass[3*a]--;}
+                    insert(mass,u.Name);balance[i]++;
+                }
+                if(unit is ExchangerUnit||unit is RegeneratorUnit)link(i,j,1,u.Drop);
+                if(unit is RegeneratorUnit)link(u.In[1],u.Out[1],1,u.ColdDrop);
+                if(unit is ValveUnit)link(i,j,2,0);
+                if(unit is MixerUnit&&u.EqualPressure){link(i,j,1,0);link(i,u.In[1],1,0);}
+                if(unit is SplitterUnit){
+                    foreach(int k in u.Out){link(i,k,1,0);link(i,k,2,0);}
+                    if(u.Ratio>0){
+                        var row=new double[3*n+1];row[3*i]=u.Ratio;row[3*j]=-1;insert(row,u.Name);
+                    }
+                }
+                balance[i]+=unit is CompressorUnit?(u.Displacement>0?2:1):unit is ExchangerUnit?2:
+                    unit is RegeneratorUnit?4:unit is SplitterUnit?(u.Ratio>0?5:4):unit is MixerUnit?(u.EqualPressure?3:2):1;
+            }
+            var other=new Dictionary<string,double>();
+            foreach(var a in g.Anchors){
+                balance[a.Stream]++;
+                double value=a.Value;
+                if(a.Kind=="T"||a.Kind=="Heat"){
+                    string key=a.Kind+a.Stream;
+                    if(other.ContainsKey(key))throw new InvalidOperationException(key+(other[key]==value?" 重复":" 冲突")+"约束");
+                    other.Add(key,value);continue;
+                }
+                if(a.Kind=="DewC"||a.Kind=="BubbleC")
+                    value=f.Get(s[a.Stream].File,"TQ",value+273.15,a.Kind=="DewC"?1:0).P;
+                else if(a.Kind!="Flow"&&a.Kind!="P"&&a.Kind!="H")throw new ArgumentException("未知锚点 "+a.Kind);
+                var row=new double[3*n+1];
+                row[3*a.Stream+(a.Kind=="Flow"?0:a.Kind=="H"?2:1)]=1;
+                row[3*n]=value;insert(row,a.Kind+" "+a.Stream);
+            }
+            foreach(int id in groups.Distinct()){
+                int diff=Enumerable.Range(0,n).Where(k=>groups[k]==id).Sum(k=>balance[k]-3);
+                if(diff<0)throw new InvalidOperationException("子图欠定 "+s[id].Name);
+            }
+        }
+        static double Finite(double value){
+            if(!Number.Valid(value))throw new ArithmeticException("网络计算出现非有限值。");
+            return value;
+        }
         double[] Evaluate(double[] x){
+            foreach(double value in x)Finite(value);
             f.Token.ThrowIfCancellationRequested();
             for(int k=0;k<s.Length;k++){
                 var a=s[k];a.Flow=x[3*k];a.P=x[3*k+1];a.H=x[3*k+2];
@@ -448,17 +550,28 @@ namespace RefpropQuery
                 for(int i=j+1;i<n;i++){
                     double m=a[i,j]/a[j,j];
                     if(m==0)continue;
-                    for(int k=j+1;k<n;k++)a[i,k]-=m*a[j,k];
-                    b[i]-=m*b[j];
+                    for(int k=j+1;k<n;k++)a[i,k]=Finite(a[i,k]-m*a[j,k]);
+                    b[i]=Finite(b[i]-m*b[j]);
                 }
             }
             for(int i=n-1;i>=0;i--){
                 for(int k=i+1;k<n;k++)b[i]-=a[i,k]*b[k];
-                b[i]/=a[i,i];
+                b[i]=Finite(b[i]/a[i,i]);
             }
             return b;
         }
         internal FlowsheetNetwork Solve(Action<string> report=null){
+            g.Converged=false;
+            int epoch=RefpropNative.ReferenceEpoch;
+            try{
+                SolveCore(report);
+                RefpropNative.EnsureEpoch(epoch);
+                g.Converged=true;
+                return g;
+            }
+            catch{g.Norm=double.PositiveInfinity;throw;}
+        }
+        FlowsheetNetwork SolveCore(Action<string> report){
             Prepare();
             if(s.Any(stream=>stream.P<=0||stream.Flow<=0))
                 FlowsheetDesigner.InitializeGuess(g,f);
@@ -485,7 +598,7 @@ namespace RefpropQuery
                 g.Iterations=it;g.Norm=r.Max(v=>Math.Abs(v));
                 if(report!=null)report("网络迭代 "+it+"    最大归一残差 "+Number.Show(g.Norm,4));
                 if(preview&&g.Norm<1e-5)return x;
-                if(g.Norm<1e-10&&it>0){Finish();return x;}
+                // Recheck numerical rank even if the initial state already solves the equations.
                 var jac=new double[n,n];
                 for(int j=0;j<n;j++){
                     double step=1e-6*Math.Max(j%3==0 ? .01 : 1,Math.Abs(x[j]));
@@ -493,11 +606,11 @@ namespace RefpropQuery
                     double[] v;
                     try{v=Evaluate(xx);}catch(OperationCanceledException){throw;}
                     catch(Exception){step=-step;xx[j]=x[j]+step;v=Evaluate(xx);}
-                    for(int k=0;k<n;k++)jac[k,j]=(v[k]-r[k])/step;
+                    for(int k=0;k<n;k++)jac[k,j]=Finite((v[k]-r[k])/step);
                 }
                 var dx=Pivot(jac,r.Select(v=>-v).ToArray());
                 if(g.Norm<1e-10){Evaluate(x);Finish();return x;}
-                double alpha=1,merit=r.Sum(v=>v*v);
+                double alpha=1,merit=Finite(r.Sum(v=>v*v));
                 for(int j=0;j<n;j+=3){
                     if(dx[j]<0)alpha=Math.Min(alpha,-.95*x[j]/dx[j]);
                     if(dx[j+1]!=0)alpha=Math.Min(alpha,.349*x[j+1]/Math.Abs(dx[j+1]));
@@ -509,7 +622,7 @@ namespace RefpropQuery
                     for(int j=0;j<n;j++)trial[j]=x[j]+alpha*dx[j];
                     try{
                         var v=Evaluate(trial);
-                        if(v.Sum(y=>y*y)<=(1-2e-4*alpha)*merit){x=trial;accepted=true;break;}
+                        if(Finite(v.Sum(y=>y*y))<=(1-2e-4*alpha)*merit){x=trial;accepted=true;break;}
                     }catch(OperationCanceledException){throw;}catch(Exception e){reason=e.Message;}
                 }
                 if(!accepted)throw new Exception("Armijo 回溯未找到下降步，残差 "+Number.Show(g.Norm)+"。请检查初值或边界 "+reason);
@@ -528,7 +641,8 @@ namespace RefpropQuery
             g.Heat=g.Components.Sum(c=>Math.Max(0,-c.HeatKW));
             g.Work=g.Components.Sum(c=>c.ShaftKW);g.Electric=g.Components.Sum(c=>c.WorkKW);
             g.EnergyResidual=g.Heat-g.Cold-g.Work;
-            g.ExergyResidual=g.Electric-g.Components.Sum(c=>c.ExternalExergy+c.ExergyLossKW);
+            g.ExergyResidual=g.Electric+g.Auxiliary-g.Components.Sum(c=>c.ExternalExergy)-g.TotalDestroyed;
+            Finite(g.COP);Finite(g.EnergyResidual);Finite(g.ExergyResidual);
             if(Math.Abs(g.EnergyResidual)>1e-6||Math.Abs(g.ExergyResidual)>1e-5)throw new Exception("全网能量或㶲未闭合");
             g.Reference=RefpropNative.ReferenceState;
             f.ReleaseCache();

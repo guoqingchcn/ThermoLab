@@ -41,11 +41,26 @@ namespace RefpropQuery {
  chart.Reset();chart.Save("results/CO2_REFPROP.svg");chart.Save("results/CO2_REFPROP.png");
  }
  }
- static int Compare(){
+ // Integrate area density from the archived axisymmetric fluid field
+    // (201 axial planes; radial stations 0..64 are fluid, 65..80 solid).
+    static double Gravity(string key,double length){
+        var field=File.ReadLines("results/fields/"+key+".csv").Skip(1)
+            .Select(line=>double.Parse(line.Split(',')[5],Number.Inv)).ToArray();
+        if(field.Length!=201*81)throw new InvalidDataException(key+" field size");
+        double sum=0;
+        for(int j=0;j<=200;j++){
+            double rho=0;
+            for(int k=0;k<=64;k++)
+                rho+=(k==0||k==64?1:k%2==0?2:4)*2*k/64.0*field[j*81+k];
+            sum+=(j==0||j==200?1:j%2==0?2:4)*(rho/192-field[0]);
+        }
+        return -9.80665*length*sum/600;
+    }
+    static int Compare(){
  var js=new JavaScriptSerializer();
  var cap=js.Deserialize<Dictionary<string,object>>(File.ReadAllText("results/license_capabilities.json"));
  if(!(bool)cap["coreSolved"])throw new Exception("Probe failed");
- var summary=Add("对标结果","算例|模型|散热 W|偏差 %|静压降 Pa|偏差 %|出口 K|温差 K|热阻 K/W|偏差 %|摩擦 Pa|动量 Pa");
+ var summary=Add("对标结果","算例|模型|散热 W|偏差 %|静压降 Pa|偏差 %|出口 K|温差 K|热阻 K/W|偏差 %|壁剪切或余项 Pa|动量 Pa|折算重力 Pa|闭合差 Pa");
  var checks=Add("守恒与网格","算例|网格|单元数|求解 s|供给 kg/s|出口 kg/s|质量偏差 %|焓降 W|外壁 W|能量偏差 %|压降 Pa|网格 Q %|网格 P %|起点流量偏差 %|供给焓温 K|供给位置 m");
  var inputs=Add("工况","算例|介质|压力 Pa|入口 K|宽或直径 m|高度 m|壁厚 m|长度 m|壁 k W/mK|外侧 h W/m²K|外温 K|流量 kg/s|入口 Re");
  var profiles=Add("沿程","算例|z m|杯温 K|焓温 K|1D K|壁温 K|1D 壁 K|累计压降 Pa|1D 压降 Pa|局部 Nu|1D Nu|截面最低 K|截面最高 K|修正温度 K|修正压降 Pa|动量变化 Pa|1D 摩擦 Pa|1D 动量 Pa|焓差 Nu|修正壁温 K|修正 Nu");
@@ -93,18 +108,25 @@ namespace RefpropQuery {
  Gate(x[1]>2*n0&&dq<1.5&&dp<1.5,key+" grid");
  int t=i==2||i>=6?7:6;
  double rt=Rth(ti,y[t],s.ExternalT,q),mom=(y[11]-x[11])/A;
- summary.Add(key,"COMSOL",q,null,p,null,y[t],null,rt,null,p-mom,mom);
+ double gravity=i==7?Gravity(key,s.Length):0;
+            double remainder=p-mom-gravity;
+            summary.Add(key,"COMSOL",q,null,p,null,y[t],null,rt,null,remainder,mom,gravity,p-remainder-mom-gravity);
  foreach(var sol in new[]{r,alt}){
  if(sol==null)continue;
- double duty=-sol.Duty*1000,drop=sol.Drop*1000,rr=Rth(ti,sol.Outlet.T,s.ExternalT,duty);
+ double duty=-sol.Duty*1000,drop=sol.ReducedDrop*1000,rr=Rth(ti,sol.Outlet.T,s.ExternalT,duty);
  double eq=Err(duty,q),ep=Err(drop,p),er=Err(rr,rt);
- summary.Add(key,sol==r?"ThermoLab":altName,duty,eq,drop,ep,sol.Outlet.T,sol.Outlet.T-y[t],rr,er,1000*sol.Nodes.Sum(u=>u.Friction),1000*sol.Nodes.Sum(u=>u.Accel));
+ double grav=1000*(sol.Nodes.Sum(u=>u.Gravity)-sol.ReferenceHead);
+                double closure=drop-1000*sol.Nodes.Sum(u=>u.Friction+u.Accel)-grav;
+                Gate(Math.Abs(closure)<1e-5&&sol.Residual<1e-6,key+" pressure/energy closure");
+                summary.Add(key,sol==r?"ThermoLab":altName,duty,eq,drop,ep,sol.Outlet.T,sol.Outlet.T-y[t],rr,er,1000*sol.Nodes.Sum(u=>u.Friction),1000*sol.Nodes.Sum(u=>u.Accel),grav,closure);
  Console.WriteLine("1D Q={0:F3}% P={1:F3}% R={2:F3}%",eq,ep,er);
  if(sol==alt){
  if(i==3)Gate(Math.Abs(eq)<1&&Math.Abs(ep)<2.5&&Math.Abs(er)<1.1,key+" corrected");
  if(i==2)Gate(Math.Abs(eq)<3&&Math.Abs(ep)<5,key+" layered");
  if(i==6)Gate(Math.Abs(eq)<8&&Math.Abs(ep)<8&&Math.Abs(eq)<.9*Math.Abs(Err(-1000*r.Duty,q))&&Math.Abs(ep)<.9*Math.Abs(Err(1000*r.Drop,p)),key+" turbulent improvement");
- if(i==7){
+ if(i>=7)Gate(Math.Abs(ep)<5&&Math.Abs(drop-p)<1&&Math.Abs(eq)<2,key+" gravity magnitude");
+                    if(i==8)Gate(Math.Abs((pModel-drop)-(pDown-p))<1&&Math.Abs((qModel-duty)-(qDown-q))<.04,key+" gravity increment");
+                    if(i==7){
  qDown=q;pDown=p;qModel=duty;pModel=drop;
  double ri=sol.Nodes.Max(v=>v.Richardson);
  Gate(ri>=.15&&ri<=1.2&&sol.Notes.Any(n=>n.Contains("Ri_max")),key+" Ri");
@@ -132,7 +154,7 @@ namespace RefpropQuery {
  double nu=grad?v[19]*scale:nuH;
  if(k>=50&&k<=85)meanNu+=nu/36;
  double fr=0,ac=0;for(int l=0;l<s.Cells;l++){double f=Math.Max(0,Math.Min(1,z/s.Length*s.Cells-l));fr+=f*r.Nodes[l].Friction*1000;ac+=f*r.Nodes[l].Accel*1000;}
- profiles.Add(key,z,v[6],v[7],At(r,z,u=>u.State.T),v[9],At(r,z,u=>u.Wall),x[8]-v[8],At(r,z,u=>(s.Pressure-u.State.P)*1000),k==0?null:(object)nu,At(r,z,u=>u.Htc*dh/u.State.Conductivity),v[12],v[13],alt==null?null:(object)At(alt,z,u=>u.State.T),alt==null?null:(object)At(alt,z,u=>(s.Pressure-u.State.P)*1000),(v[11]-x[11])/A,fr,ac,k==0?null:(object)nuH,alt==null?null:(object)At(alt,z,u=>u.Wall),alt==null?null:(object)At(alt,z,u=>u.Htc*dh/u.State.Conductivity));
+ profiles.Add(key,z,v[6],v[7],At(r,z,u=>u.State.T),v[9],At(r,z,u=>u.Wall),x[8]-v[8],At(r,z,u=>(s.Pressure-u.State.P)*1000),k==0?null:(object)nu,At(r,z,u=>u.Htc*dh/u.State.Conductivity),v[12],v[13],alt==null?null:(object)At(alt,z,u=>u.State.T),alt==null?null:(object)At(alt,z,u=>(s.Pressure-u.State.P-alt.ReferenceHead*u.Z/s.Length)*1000),(v[11]-x[11])/A,fr,ac,k==0?null:(object)nuH,alt==null?null:(object)At(alt,z,u=>u.Wall),alt==null?null:(object)At(alt,z,u=>u.Htc*dh/u.State.Conductivity));
  }
  var left=a[50];var right=a[85];
  double zl=left[3],zr=right[3],fq=s.Flow*(left[5]/left[4]-right[5]/right[4]),fp=left[8]-right[8];
@@ -141,7 +163,7 @@ namespace RefpropQuery {
  foreach(var sol in new[]{r,alt}){
  if(sol==null)continue;
  double qq=s.Flow*1000*(At(sol,zl,u=>u.State.H)-At(sol,zr,u=>u.State.H));
- double pp=1000*(At(sol,zl,u=>u.State.P)-At(sol,zr,u=>u.State.P));
+ double pp=1000*(At(sol,zl,u=>u.State.P)-At(sol,zr,u=>u.State.P)-sol.ReferenceHead*(zr-zl)/s.Length);
  double nn=Enumerable.Range(50,36).Average(k=>At(sol,a[k][3],u=>u.Htc*dh/u.State.Conductivity));
  zone.Add(key,sol==r?"ThermoLab":altName,zl,zr,qq,Err(qq,fq),pp,Err(pp,fp),nn,Err(nn,meanNu));
  if(i==1||i==5){

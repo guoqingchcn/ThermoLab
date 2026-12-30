@@ -22,10 +22,29 @@ namespace RefpropQuery
         static void Require(bool ok,string what){
             if(!ok)throw new InvalidOperationException("V9 "+what);
         }
-        internal static void Baseline(string name,string manifest,int count){
-            string root=Path.GetFullPath(Path.Combine(Lab,"..",name));
-            var lines=File.ReadAllLines(Path.Combine(Lab,manifest));
+        // Verify the additional archived user settings separately from the
+        // immutable build manifest. Never load them as current preferences.
+        internal static HashSet<string> Inventory(string root){
             var paths=new HashSet<string>(Directory.GetFiles(root,"*",SearchOption.AllDirectories),StringComparer.OrdinalIgnoreCase);
+            var manifest=File.ReadAllLines(Path.Combine(Lab,"legacy_runtime.sha256"));
+            Require(manifest.Length==1,"archived runtime inventory");
+            foreach(string line in manifest){
+                string name=line.Substring(65);
+                Require(name==@"ThermoLab7\bin\ThermoLab.settings.xml","archive runtime name");
+                if(Path.GetFileName(root)!=name.Split('\\')[0])continue;
+                string path=Path.Combine(Path.GetDirectoryName(root),name);
+                Require(paths.Remove(path),name);
+                using(var hash=SHA256.Create())
+                using(var file=File.OpenRead(path))
+                    Require(BitConverter.ToString(hash.ComputeHash(file)).Replace("-","")==line.Substring(0,64),name);
+                Console.WriteLine("Verified runtime SHA-256 "+name);
+            }
+            return paths;
+        }
+        internal static void Baseline(string name,string manifest,int count){
+            string root=Path.GetFullPath(Path.Combine(Lab,"..","..","旧版",name));
+            var lines=File.ReadAllLines(Path.Combine(Lab,manifest));
+            var paths=Inventory(root);
             Require(paths.Count==count&&lines.Length==count,name+" file count");
             using(var hash=SHA256.Create()){
                 foreach(var line in lines){
@@ -45,7 +64,7 @@ namespace RefpropQuery
         static void Legacy(TubeInput input,TubeResult result){
             const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
             foreach(string legacy in new[]{"ThermoLab7","ThermoLab8"}){
-                var asm=Assembly.Load(File.ReadAllBytes(Path.Combine(Lab,"..",legacy,"bin",legacy+".exe")));
+                var asm=Assembly.Load(File.ReadAllBytes(Path.Combine(Lab,"..","..","旧版",legacy,"bin",legacy+".exe")));
                 var type=asm.GetType("RefpropQuery.TubeInput",true);
                 object original=Activator.CreateInstance(type,true);
                 foreach(var field in type.GetFields(flags)){
@@ -59,7 +78,9 @@ namespace RefpropQuery
                 Func<object,string,object> get=(o,key)=>o.GetType().GetField(key,flags).GetValue(o);
                 Action<object,object,string> same=(a,b,k)=>Require(
                     BitConverter.DoubleToInt64Bits((double)get(a,k))==BitConverter.DoubleToInt64Bits((double)get(b,k)),legacy+" bitwise "+k);
-                foreach(string k in new[]{"Duty","Drop","UA","MeanH","Residual"})same(value,result,k);
+                foreach(string k in new[]{"Duty","Drop","UA","MeanH","Residual"})
+                    same(value,k=="Residual"?new TubeResult{Residual=result.RawResidual}:result,k);
+                Require(result.Residual<1e-6,"temperature increment balance");
                 var nodes=(IList)get(value,"Nodes");
                 Require(nodes.Count==result.Nodes.Count,legacy+" node count");
                 for(int j=0;j<nodes.Count;j++){
@@ -150,9 +171,11 @@ namespace RefpropQuery
                 if(i==2||i==4)lock(RefpropNative.Gate){Legacy(s,before);}
                 s.SupercriticalStratification=s.File=="CO2.FLD";s.Orientation=i>=7?1:0;s.ZeroGravity=i==8;
                 var after=new TubeExchangerSolver(s).Run(CancellationToken.None);
-                double heat=-1000*after.Duty,drop=1000*after.Drop,eq=Error(heat,q),ep=Error(drop,p);
+                double heat=-1000*after.Duty,drop=1000*after.ReducedDrop,eq=Error(heat,q),ep=Error(drop,p);
                 Console.WriteLine("{0} FEM {1:G9} W {2:G9} Pa 1D {3:G9} W {4:G9} Pa errors {5:P4} {6:P4}",key,q,p,heat,drop,eq,ep);
                 if(i==3){
+                    Console.WriteLine("Case3 raw={0:G12} compensated={1:G12} outer={2:G12}",after.RawResidual,after.Residual,after.OuterResidual);
+                    Require(after.Residual<1e-6&&after.OuterResidual<1e-10,"case3 energy");
                     double ti=after.Nodes[0].State.T,to=after.Outlet.T;
                     double rt=(ti-to)/(heat*Math.Log((ti-s.ExternalT)/(to-s.ExternalT)));
                     Require(eq<.01&&Error(rt,Read(rows("对标结果").Single(a=>(string)a[0]==key&&(string)a[1]=="COMSOL")[8]))<.011,"Case3 Q/R");
@@ -181,6 +204,9 @@ namespace RefpropQuery
                 if(i==6)Require(eq<.08&&ep<.08&&eq<.9*Error(-1000*before.Duty,q)&&ep<.9*Error(1000*before.Drop,p),"Case6 improvement");
                 if(i==7){
                     dq=heat;dp=drop;fq=q;fp=p;
+                    var first=after.Nodes[0];
+                    Console.WriteLine("Bo wall={0:G12} integral={1:G12} effective={2:G12}",first.BuoyancyBo,first.IntegralBo,first.EffectiveBo);
+                    Require(first.IntegralBo>0&&first.IntegralBo<first.BuoyancyBo&&first.EffectiveBo==first.IntegralBo,"Bo integral");
                     double ri=after.Nodes.Max(a=>a.Richardson);
                     double femRi=csv.Skip(101).Max(row=>{
                         var bulk=RefpropNative.Query(s.File,"TP",Read(row[7]),s.Pressure);
@@ -195,6 +221,9 @@ namespace RefpropQuery
                     var up=new TubeExchangerSolver(s).Run(CancellationToken.None);
                     Require(up.Notes.Any(a=>a.Contains("逆浮升力"))&&up.Drop>after.Drop,"upward sign");
                 }
+                if(i>=7)Require(ep<.05&&eq<.02&&Math.Abs(drop-p)<1,"gravity magnitude");
+                if(i==8)Require(after.Nodes.All(node=>node.EffectiveBo==0),"zero Bo");
+                if(i==8)Require(Math.Abs((dq-heat)-(fq-q))<.04&&Math.Abs((dp-drop)-(fp-p))<1,"gravity increments");
                 if(i==8)Require((dq-heat)*(fq-q)>0&&(dp-drop)*(fp-p)>0,"gravity pair direction");
             }
         }

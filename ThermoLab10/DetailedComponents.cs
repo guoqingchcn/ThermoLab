@@ -13,6 +13,9 @@ namespace RefpropQuery
         internal bool EntranceAndViscosity=false;
         internal bool SupercriticalStratification=false,ZeroGravity=false;
         internal int Orientation=0;
+        internal double Inclination=90; // magnitude in degrees from horizontal
+        internal double AxialG {get{return ZeroGravity||Orientation==0?0:
+            (Orientation==1?-1:1)*9.80665*Math.Sin(Inclination*Math.PI/180);}}
 #if COMSOL_COMPARE
         internal bool CircularReference=false;
 #endif
@@ -23,7 +26,7 @@ namespace RefpropQuery
             Flow=.04,Pressure=1000,Enthalpy=450;
         internal void Validate()
         {
-            if(Orientation<0||Orientation>2||Tubes<1||Cells<2||Cells>2000||Roughness<0||Roughness>=Diameter||Height<0||!Number.Valid(Height)||Height>0&&Roughness>=Height||
+            if(!(Inclination>=0&&Inclination<=90)||Orientation<0||Orientation>2||Tubes<1||Cells<2||Cells>2000||Roughness<0||Roughness>=Diameter||Height<0||!Number.Valid(Height)||Height>0&&Roughness>=Height||
                 !Number.Valid(Roughness)||!Number.Valid(Enthalpy)||
                 new[]{Diameter,Wall,Length,Metal,ExternalH,ExternalT,ExternalFlow,ExternalCp,Flow,Pressure}
                 .Any(v=>!Number.Valid(v)||v<=0))throw new ArgumentException("请检查几何、流量、压力和分段数（2–2000）。");
@@ -34,6 +37,7 @@ namespace RefpropQuery
         internal StatePoint State;
         internal double WallDensity=double.NaN,CpBarRatio=double.NaN,RhoWallRatio=double.NaN,
             Richardson=double.NaN,BuoyancyBo=double.NaN,Tpc=double.NaN,Gravity,PropertyTemperature=double.NaN;
+        internal double MomentumFactor=1,IntegralBo,EffectiveBo,AreaExcess,ShearGradient;
         internal bool Aiding,Deterioration,Clamped;
         internal double HeatKW,MassFlux,Z,Outer,Wall,Htc,Gradient,Accel,Friction,MassResistance;
     }
@@ -41,7 +45,8 @@ namespace RefpropQuery
     {
         internal readonly List<TubeNode> Nodes=new List<TubeNode>();
         internal StatePoint Outlet {get{return Nodes.Last().State;}}
-        internal double Duty,Drop,UA,MeanH,Residual;
+        internal double Duty,Drop,UA,MeanH,Residual,RawResidual,ReferenceHead,OuterResidual;
+        internal double ReducedDrop {get{return Drop-ReferenceHead;}}
         internal readonly SortedSet<string> Notes=new SortedSet<string>();
     }
     internal sealed class TubeExchangerSolver
@@ -200,10 +205,43 @@ namespace RefpropQuery
                 if(!lam&&sc)shear=Math.Pow(shear,.28);
                 double strat=lam?Math.Pow(mu,-.14)*Math.Pow(cp,.25)*Math.Pow(rho,.15):
                     sc?Math.Pow(mu,-.14)*Math.Pow(rho,.30)*Math.Pow(cp,Exponent(w.T,b.T,n.Tpc)):Math.Pow(mu,-.14);
-                h=baseH*strat*Mixed(n,lam,gr*pr,ref shear);
+                if(lam&&sc&&s.Height==0){
+                    // Laminar round tube. Axial body force is linear in x=(r/R)^2.
+                    // u/U=2(1-x)[1+a(x-1/3)] conserves flow, shifts cup x by a/18.
+                    // Match the x coefficient of mu*Laplacian(u)+rho*g=const.
+                    double drive=-s.AxialG*(w.D-b.D)*d*b.D/(g*g);
+                    // First-order rational saturation at the no-reversal limits.
+                    // Film-mean density forcing, trapezoidal over [Tb,Tw].
+                    // Viscous development of the first zero-flow radial mode
+                    // (first nonzero J2 root for a no-slip tube).
+                    const double mode=5.135622301840683;
+                    double development=1-Math.Exp(-4*mode*mode*z/(re*d));
+                    double linear=.5*drive*re*1.5/128*development;
+                    double a=linear/(1+Math.Abs(linear)/(linear>0?3:1.5));
+                    double slope=(w.D-b.D)/(2.0/3-a/18);
+                    n.AreaExcess=slope*(1.0/6-a/18);
+                    n.ShearGradient=-s.AxialG*slope/6;
+                    // Leveque entrance scaling with wall velocity gradient.
+                    h=baseH*strat*Math.Pow(1+2*a/3,1.0/3);
+                    // Integrate the laminar momentum flux with Poiseuille beta.
+                    // Density at the wall affects body force, not mass flux.
+                    // Log viscosity profile ln(mu/mub) ~ x^m with slope fixed
+                    // by Nu at the wall. Hydraulic resistance weight is 2x dx.
+                    // Subtract the Poiseuille cup mean 2/[(m+1)(m+2)]
+                    // then normalize at x=1. The weighted exponent is 2/(m+3).
+                    double exponent=h*d/(4*b.Conductivity);
+                    shear=Math.Pow(mu,2/(3+exponent));
+                    n.MomentumFactor=4.0/3-2*a/9+8*a*a/135;
+                    if(a<0)h=Math.Max(nuFullyDeveloped*b.Conductivity/d,h);
+                    n.Aiding=drive>0;
+                }else h=baseH*strat*Mixed(n,lam,gr*pr,ref shear);
                 double target=b.T+(n.Outer-b.T)/(1+h*resistance);
                 if(Math.Abs(target-guess)<1e-7){
                     n.Clamped=clamp;n.PropertyTemperature=w.T;
+                    double mean=b.D+w.D;
+                    for(int j=1;j<8;j++)mean+=(j%2==0?2:4)*RefpropNative.Query(s.File,"TP",b.T+dt*j/8,b.P,false,true).D;
+                    n.IntegralBo=dt==0?0:n.BuoyancyBo*Math.Abs(mean/24-b.D)/Math.Max(1e-16,Math.Abs(w.D-b.D));
+                    n.EffectiveBo=s.ZeroGravity?0:n.IntegralBo;
                     return shear;
                 }
                 if(target>guess)lo=guess;else hi=guess;
@@ -286,7 +324,8 @@ namespace RefpropQuery
             if(s.Height>0)result.Notes.Add("已启用 Shah-London 矩形截面长宽比层流修正（等温周向壁）。");
             if(d<.003)result.Notes.Add("小通道采用水力直径，需校核受限沸腾和干涸。");
             var r=RefpropNative.TubeState(s.File,s.Pressure,s.Enthalpy);
-            double outer=s.ExternalT,referenceDensity=r.D;
+            double outer=s.ExternalT,outerDelta=0;
+            result.ReferenceHead=s.AxialG*r.D*s.Length*.001;
             for(int i=0;i<=s.Cells;i++){
                 token.ThrowIfCancellationRequested();
                 var node=new TubeNode{MassFlux=g,Z=i*dz,Outer=outer,State=r};
@@ -306,24 +345,26 @@ namespace RefpropQuery
                 // Exact co-current integration for frozen local heat capacities.
                 double inv=1/capacity+(r.TwoPhase?0:1/(1000*s.Flow*r.Cp));
                 double q=(outer-r.T)*(1-Math.Exp(-ua*inv))/inv;
-                double friction=Friction(r)*factor*dz*.001,drop=friction;
-                // COMSOL uses reduced pressure relative to a column at inlet density.
-                if(layered&&!s.ZeroGravity&&s.Orientation!=0){
-                    node.Gravity=(s.Orientation==1?-1:1)*9.80665*(r.D-referenceDensity)*dz*.001;
-                    drop+=node.Gravity;
-                }
-                double loss=drop;
+                double friction=(Friction(r)*factor+node.ShearGradient)*dz*.001;
+                double head=s.AxialG*dz*.001;
+                node.Gravity=head*(r.D+node.AreaExcess);
+                double loss=friction+node.Gravity,drop=loss;
                 StatePoint next=null;
                 for(int k=0;k<16;k++){
                     token.ThrowIfCancellationRequested();
                     if(!(r.P>drop))throw new InvalidOperationException("管内压力耗尽，请增大流通面积或减小流量。");
                     next=RefpropNative.TubeState(s.File,r.P-drop,s.Enthalpy+(result.Duty+q*.001)/s.Flow);
                     // Homogeneous momentum flux. Condensation may recover static pressure.
-                    double accel=g*g*(1/next.D-1/r.D)*.001;
-                    if(Math.Abs(loss+accel-drop)<1e-7)break;
+                    node.Gravity=head*(.5*(r.D+next.D)+node.AreaExcess);
+                    loss=friction+node.Gravity;
+                    double momentum=node.MomentumFactor;
+                    double incoming=i==0?(momentum==1?1:4.0/3):result.Nodes[i-1].MomentumFactor;
+                    double accel=g*g*(momentum/next.D-incoming/r.D)*.001;
+                    if(Math.Abs(loss+accel-drop)<(head==0?1e-7:1e-10))break;
                     if(k==15)throw new InvalidOperationException("动量迭代未收敛，请增加分段数。");
                     drop=loss+accel;
                 }
+                outerDelta-=q/capacity;
                 outer-=q/capacity;
                 if((outer-next.T)*(node.Outer-r.T)<0&&Math.Abs(outer-next.T)>.05)
                     throw new InvalidOperationException("微元跨越夹点，请增加分段数或调整工况。");
@@ -333,8 +374,11 @@ namespace RefpropQuery
             }
             if(s.SupercriticalStratification)Risk(result);
             result.Drop=s.Pressure-r.P;
-            result.Residual=Math.Max(Math.Abs(result.Duty-s.Flow*(r.H-s.Enthalpy)),
-                Math.Abs(result.Duty+capacity*(outer-s.ExternalT)*.001))/Math.Max(1e-12,Math.Abs(result.Duty));
+            double scale=Math.Max(1e-12,Math.Abs(result.Duty));
+            double inner=Math.Abs(result.Duty-s.Flow*(r.H-s.Enthalpy));
+            result.RawResidual=Math.Max(inner,Math.Abs(result.Duty+capacity*(outer-s.ExternalT)*.001))/scale;
+            result.OuterResidual=Math.Abs(result.Duty+capacity*outerDelta*.001)/scale;
+            result.Residual=Math.Max(inner/scale,result.OuterResidual);
             return result;
         }
     }

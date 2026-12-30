@@ -274,9 +274,11 @@ namespace RefpropQuery
 
         internal CycleResult Run(CycleSpec s,bool plots,Action<string> report=null)
         {
+            int epoch=RefpropNative.ReferenceEpoch;
             s.Validate();
             r=s.Boundary==2?Matched(s,report):Evaluate(s,s.Low,s.High,24);
             CheckValve(r,file);
+            RefpropNative.EnsureEpoch(epoch);
             if(!plots)return r;
             if(report!=null)report("追踪压缩、等焓节流路径与相界线…");
             r.Paths[0].Add(r.A);r.Paths[2].Add(r.C);
@@ -298,6 +300,7 @@ namespace RefpropQuery
                 if(r.Dome.Dropped>0)r.Notes.Add("部分饱和边界未收敛，图中已断开。");
                 r.Notes.UnionWith(r.Dome.Warnings);
             }catch(OperationCanceledException){throw;}catch(Exception ex){r.Notes.Add("未绘制背景饱和线    "+ex.Message);}
+            RefpropNative.EnsureEpoch(epoch);
             return r;
         }
         internal static List<double[]> ValveCurve(string text){

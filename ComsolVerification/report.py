@@ -88,7 +88,7 @@ MODEL_ACADEMIC = {
 
 MODEL_CN = {
     'COMSOL': '有限元基准 (FEM)',
-    'ThermoLab': '一维常物性基准',
+    'ThermoLab': '一维逐段变物性基准',
     'Shah-London': '一维截面长宽比修正',
     'V9': '一维分层–浮升力模型',
 }
@@ -169,7 +169,7 @@ def restyle_workbook_booktabs(xlsx_path):
         '出口 K': '出口温度 T_out (K)',
         '温差 K': '出口温差 ΔT_out (K)',
         '热阻 K/W': '总热阻 R_th (K/W)',
-        '摩擦 Pa': '黏性项 Δp_visc (Pa)',
+        '壁剪切或余项 Pa': '1D 壁剪切 / FEM 余项 (Pa)',
         '动量 Pa': '动量项 Δp_mom (Pa)',
     }
 
@@ -240,7 +240,7 @@ def export_academic_csv_and_latex():
     with t1_path.open('w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Case_ID', 'Regime', 'Method', 'Q_W', 'Err_Q_pct', 'dp_Pa', 'Err_dp_pct',
-                    'T_out_K', 'dT_out_K', 'R_th_K_per_W', 'Err_R_th_pct', 'dp_visc_Pa', 'dp_mom_Pa'])
+                    'T_out_K', 'dT_out_K', 'R_th_K_per_W', 'Err_R_th_pct', 'dp_wall_or_FEM_remainder_Pa', 'dp_mom_Pa', 'dp_gravity_reduced_Pa', 'dp_closure_Pa'])
         for r in su:
             w.writerow([
                 r[0], CASE_SHORT[r[0]], MODEL_ACADEMIC.get(r[1], r[1]),
@@ -248,7 +248,7 @@ def export_academic_csv_and_latex():
                 f'{r[4]:.6f}', '' if r[5] is None else f'{r[5]:+.4f}',
                 f'{r[6]:.4f}', '' if r[7] is None else f'{r[7]:+.4f}',
                 f'{r[8]:.6f}', '' if r[9] is None else f'{r[9]:+.4f}',
-                f'{r[10]:.6f}', f'{r[11]:.6f}',
+                f'{r[10]:.6f}', f'{r[11]:.6f}', f'{r[12]:.6f}', f'{r[13]:.6e}',
             ])
 
     # Table 2: Grid independence & conservation
@@ -659,7 +659,7 @@ tx(64, y_sc + 8,
    f'讨论与物理解析：(1) 超临界湍流气冷 (Re_in = 18000, Di = 2.0 mm, L = 0.40 m)：引入 Jackson 型径向密度–积分比热分层关联式后，',
    size=8.6, color=BLACK)
 tx(64, y_sc + 23,
-   f'换热量偏差由常物性关联式的 {format_fixed(gt[1][3], "f2", True)}% 收敛至 {format_fixed(gt[2][3], "f2", True)}%，静压降偏差由 {format_fixed(gt[1][5], "f2", True)}% 收敛至 {format_fixed(gt[2][5], "f2", True)}% (出口焓温 {gt[0][6]:.3f} K，已跨越 Tpc = 313.15 K)。',
+   f'换热量偏差由逐段变物性基线关联式的 {format_fixed(gt[1][3], "f2", True)}% 收敛至 {format_fixed(gt[2][3], "f2", True)}%，静压降偏差由 {format_fixed(gt[1][5], "f2", True)}% 收敛至 {format_fixed(gt[2][5], "f2", True)}% (出口焓温 {gt[0][6]:.3f} K，已跨越 Tpc = 313.15 K)。',
    size=8.6, color=BLACK)
 tx(64, y_sc + 40,
    f'(2) 非 Boussinesq 重力浮升力效应 (Di = 1.2 mm, Re_in = 2100, 局部峰值理查森数 Ri_max = Gr_ρ/Re² = {rmax:.4f} @ z = {zmax * 1000:.1f} mm)：',
@@ -762,10 +762,10 @@ doc = f"""# 流固共轭传热一维分布参数模型与二/三维有限元基�
 
 ## 摘要与总体结论
 
-本研究针对管内单相层流、$k\\text{{-}}\\varepsilon$ 湍流、三维矩形微通道共轭导热以及跨越拟临界峰的超临界 $\\text{{CO}}_2$ 强变物性与非 Boussinesq 重力浮升力混合对流共 **8 组边值问题**，建立了基于二维轴对称与三维六面体结构化边界层网格的流固共轭有限元（2D/3D Conjugate FEM）基准解集，并对一维分布参数常物性模型（`1D Baseline`）、截面长宽比解析修正模型（`1D Shah–London`）及径向积分比热–密度分层与混合对流模型（`1D Stratified–Buoyancy`）进行了系统的定量交叉核验。
+本研究针对管内单相层流、$k\\text{{-}}\\varepsilon$ 湍流、三维矩形微通道共轭导热以及跨越拟临界峰的超临界 $\\text{{CO}}_2$ 强变物性与非 Boussinesq 重力浮升力混合对流共 **8 组边值问题**，建立了基于二维轴对称与三维六面体结构化边界层网格的流固共轭有限元（2D/3D Conjugate FEM）基准解集，并对一维分布参数逐段变物性基线模型（`1D Baseline`）、截面长宽比解析修正模型（`1D Shah–London`）及径向积分比热–密度分层与混合对流模型（`1D Stratified–Buoyancy`）进行了系统的定量交叉核验。
 
 - **有限元基准解守恒性与网格收敛性**：全部 8 组算例均在标准网格与 $>2$ 倍单元数的近壁几何加密网格上独立求解。两套网格进出口最大质量流量残差 $\\varepsilon_{{\\dot{{m}}}} \\le {max(v[6] for v in me):.4f}\\%$（加密网格全部 101 个轴向截面的最大局部流量偏差为 ${max(r[3] for r in mass_peaks[1::2]):.4f}\\%$），全局焓流–外壁热流能量残差 $\\varepsilon_E \\le {max(v[9] for v in me):.4f}\\%$；标准与加密网格间总换热量 $Q$ 与静压降 $\\Delta p$ 的最大相对差异分别为 ${max(v[11] or 0 for v in me):.4f}\\%$ 与 ${max(v[12] or 0 for v in me):.4f}\\%$。
-- **截面几何与超临界分层关联式精度**：三维 $2:1$ 矩形微通道采用 `Shah–London` 等温壁长宽比修正后，总换热量与总热阻相对三维共轭有限元解的偏差分别收敛至 `${format_fixed(s3[2][3], "f2", True)}%` 与 `${format_fixed(s3[2][9], "f2", True)}%`。$9.0\\text{{ MPa}}$ 超临界 $\\text{{CO}}_2$ 层流与湍流气冷工况引入跨边界层积分比热比 $\\overline{{c_p}}/c_{{p,b}}$ 及壁面/主体密度–黏度分层修正后，层流工况的换热量与压降偏差由常物性模型的 `${format_fixed(low[3], "f2", True)}%` / `${format_fixed(low[5], "f2", True)}%` 收敛至 `${format_fixed(find(co, su)[2][3], "f2", True)}%` / `${format_fixed(find(co, su)[2][5], "f2", True)}%`，湍流气冷工况收敛至 `${format_fixed(gt[2][3], "f2", True)}%` / `${format_fixed(gt[2][5], "f2", True)}%`。
+- **截面几何与超临界分层关联式精度**：三维 $2:1$ 矩形微通道采用 `Shah–London` 等温壁长宽比修正后，总换热量与总热阻相对三维共轭有限元解的偏差分别收敛至 `${format_fixed(s3[2][3], "f2", True)}%` 与 `${format_fixed(s3[2][9], "f2", True)}%`。$9.0\\text{{ MPa}}$ 超临界 $\\text{{CO}}_2$ 层流与湍流气冷工况引入跨边界层积分比热比 $\\overline{{c_p}}/c_{{p,b}}$ 及壁面/主体密度–黏度分层修正后，层流工况的换热量与压降偏差由逐段变物性基线模型的 `${format_fixed(low[3], "f2", True)}%` / `${format_fixed(low[5], "f2", True)}%` 收敛至 `${format_fixed(find(co, su)[2][3], "f2", True)}%` / `${format_fixed(find(co, su)[2][5], "f2", True)}%`，湍流气冷工况收敛至 `${format_fixed(gt[2][3], "f2", True)}%` / `${format_fixed(gt[2][5], "f2", True)}%`。
 
 **学术图表与标准数据集索引**：
 - [学术三线表 PDF 完整报告 (`COMSOL_Validation_Report.pdf`)](results/COMSOL_Validation_Report.pdf)
@@ -807,7 +807,7 @@ doc = f"""# 流固共轭传热一维分布参数模型与二/三维有限元基�
 
 ## 3　一维分布参数模型与有限元基准解定量对比
 
-一维分布参数求解器将管长划分为 $N = 64$ 个控制容积，在每个微元内联立管内对流热阻、管壁导热热阻与外侧对流热阻，按局部解析指数积分推进比焓并迭代动量压降（摩擦项 + 加速项 $G^2 \\Delta(1/\\rho)$）。相对偏差统一以加密网格有限元解为基准：$\\delta_X = 100 \\times (X_{{\\mathrm{{1D}}}} / X_{{\\mathrm{{FEM}}}} - 1)$。
+一维分布参数求解器将管长划分为 $N = 64$ 个控制容积，在每个微元内联立管内对流热阻、管壁导热热阻与外侧对流热阻，按局部解析指数积分推进比焓并迭代动量压降（壁剪切项 + 重力项 + 动量项 $G^2 \\Delta(1/\\rho)$）。层流圆管分层模型采用速度剖面动量修正系数。竖管物性按绝压推进，表中压差扣除入口密度静液柱。有限元余项为折算压降扣除动量及面积平均重力积分后的差值，含端部应力，不能直接解释为壁面摩擦。相对偏差统一以加密网格有限元解为基准：$\\delta_X = 100 \\times (X_{{\\mathrm{{1D}}}} / X_{{\\mathrm{{FEM}}}} - 1)$。
 
 **表 4　整体换热量、静压降、出口温度与总对数平均温差热阻对比汇总**
 

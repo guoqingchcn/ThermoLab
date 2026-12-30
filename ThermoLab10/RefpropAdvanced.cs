@@ -16,6 +16,10 @@ namespace RefpropQuery
             out double dpdt2,out double dpdtd,out double spare3,out double spare4);
 
         internal static readonly string[] References={"DEF","IIR","ASH","NBP"};
+        internal static volatile int ReferenceEpoch;
+        internal static void EnsureEpoch(int epoch){
+            if(ReferenceEpoch!=epoch)throw new InvalidOperationException("Reference state changed during solve.");
+        }
         static string referenceCode="DEF";
         internal static string ActiveSpline {get{lock (RefpropNative.Gate)return spline?active:"";}}
         internal static string ReferenceState {
@@ -25,6 +29,7 @@ namespace RefpropQuery
                 lock(RefpropNative.Gate) {
                     if(value==referenceCode)return;
                     referenceCode=value;
+                ReferenceEpoch++;
                     // Force a fresh SETUP / SETMIX and SETREF on the next request, even for the same ID.
                     active=null;
                     spline=false;

@@ -548,12 +548,15 @@ namespace RefpropQuery
         static DynamicsOutput FrostOutput(FrostRun r)
         {
             var a=r.Rows.First();var b=r.Rows.Last();var opt=r.Best;
-            var d=new DynamicsOutput{Summary=(opt==null?"无霜，无需除霜":"建议 "+D5(opt.Time)+" min 除霜    周期平均 "+D5(opt.Average)+" kW")+
+            var d=new DynamicsOutput{Summary=(opt==null?(b.Mass>0?"未启用除霜":"无霜，无需除霜"):"建议 "+D5(opt.Time)+" min 除霜    周期平均 "+D5(opt.Average)+" kW")+
                 "\r\n周期 COP "+D5((opt??b).Cyclic)+"    制热量 "+D5(a.Heat)+" → "+D5(b.Heat)+" kW",
                 Note="露点 "+D5(r.Air.Dew)+" °C    含湿量 "+D5(r.Air.Omega*1000)+" g/kg    比焓 "+D5(r.Air.Enthalpy)+" kJ/kg"+
-                    "\r\n按平均供热量寻优，按设定时长线性融霜。风量模型保留 8% 最小开度，供趋势评估。"};
-            var data=new Sheet("时间 min","霜厚 mm","UA kW/K","制热量 kW","瞬时 COP","平均制热 kW","周期 COP","蒸发 °C","壁温 °C","风量 m³/h","析霜 g/min","霜量 kg","密度 kg/m³","导热 W/(m·K)","功率 kW","热差 kW","推荐触发");
-            foreach(var z in r.Rows)data.Add(z.Time,1000*z.Thickness,z.UA,z.Heat,z.COP,z.Average,z.Cyclic,z.Evap,z.Wall,z.Airflow,z.Rate*60000,z.Mass,z.Density,z.K,z.Power,z.Error,z==opt?"是":"");
+                    "\r\n除霜时长为下限，按热量需求延长。风机曲线采用 8% 最小开度。"};
+            var data=new Sheet("时间 min","霜厚 mm","UA kW/K","制热量 kW","瞬时 COP","平均制热 kW","周期 COP","蒸发 °C","壁温 °C","风量 m³/h","析霜 g/min","霜量 kg","密度 kg/m³","导热 W/(m·K)","功率 kW","热差 kW","推荐触发",
+                "风阻 Pa","实际除霜 s","供热量 kJ","金属显热 kJ","霜层显热 kJ","融霜潜热 kJ","蒸发潜热 kJ",
+                "漏热 kJ","余热 kJ","残水 kg","排水 kg","蒸发 kg","能量残差 kJ");
+            foreach(var z in r.Rows)data.Add(z.Time,1000*z.Thickness,z.UA,z.Heat,z.COP,z.Average,z.Cyclic,z.Evap,z.Wall,z.Airflow,z.Rate*60000,z.Mass,z.Density,z.K,z.Power,z.Error,z==opt?"是":"",
+                z.PressurePa,z.Seconds,z.Input,z.Metal,z.Ice,z.Fusion,z.Vapor,z.Loss,z.Surplus,z.RetainedKg,z.DrainKg,z.EvapKg,z.Balance);
             d.History("霜层与换热衰减",data,1,2);d.History("除霜时刻寻优",data,5,6,opt==null?double.NaN:opt.Time);
             d.History("制热量与瞬时 COP",data,3,4);d.History("蒸发温度与壁温",data,7,8);
             d.History("有效风量与析霜率",data,9,10);d.History("霜层物性",data,12,13);
@@ -570,7 +573,7 @@ namespace RefpropQuery
             var b=r.Rows.Last();
             var d=new DynamicsOutput{Summary="末温 "+D5(b.Temperature)+" °C    开机率 "+D5(b.Duty)+" %    启动 "+r.Starts.ToString(Number.Inv)+" 次"+
                 "\r\n耗电 "+D5(b.Energy)+" kWh    综合 COP "+D5(b.COP),
-                Note="积分残差 "+D5(r.Error)+" kJ    环境热流以进入负载为正。\r\n启动时电功率立即建立，停机均压为估算。温控器按步长采样。"};
+                Note="积分残差 "+D5(r.Error)+" kJ    环境热流以进入负载为正。\r\n启动时电功率立即建立，停机均压为估算。温控器在步内定位启停事件。"};
             var data=new Sheet("时间 min","负载 °C","开机 0/1","蒸发 kPa","冷凝 kPa","耗电 kWh","开机率 %","供冷/热 kW","电功率 kW","环境热流 kW","累计供能 kWh","环境净热 kWh","综合 COP");
             foreach(var z in r.Rows)data.Add(z.Seconds/60,z.Temperature,z.On?1.0:0.0,z.LowP,z.HighP,z.Energy,z.Duty,z.Useful,z.Power,z.Ambient,z.Delivered,z.Ingress,z.COP);
             d.History("负载温度与启停",data,1,2);d.History("两侧绝对压力",data,3,4);

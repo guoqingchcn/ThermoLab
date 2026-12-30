@@ -530,7 +530,7 @@ def render_axial_case(pdf_canvas, key, title_cn, u_row, prof_rows, sum_rows, fig
     alt_label = '一维 Shah–London 截面修正' if is3 else '一维分层–浮升力修正模型'
     leg_items = [
         ('二维/三维共轭有限元解 (FEM)', BLACK, None, 'circle'),
-        ('一维常物性基准模型', RED_ACADEMIC, [4.5, 2.2], 'square'),
+        ('一维逐段变物性基准', RED_ACADEMIC, [4.5, 2.2], 'square'),
     ]
     if has_alt:
         leg_items.append((alt_label, BLUE_ACADEMIC, [7, 2, 1.5, 2], 'triangle'))

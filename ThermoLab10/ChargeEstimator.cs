@@ -49,13 +49,13 @@ namespace RefpropQuery
 
         internal static double Alpha(VoidModel model,double x,double l,double v,double d,double flux,double sigma)
         {
-            if(!(x>=0 && x<=1 && l>v && v>0))throw new ArgumentException("干度或气液密度无效。");
+            if(!Number.Valid(x+l+v+d+flux+sigma)||!(x>=0 && x<=1 && l>v && v>0))throw new ArgumentException("干度或气液密度无效。");
             if(x==0 || x==1)return x;
-            double r=l/v,u=(1-x)/x,slip=1;
+            double r=l/v,slip=1;
             switch(model){
                 case VoidModel.Homogeneous:break;
                 case VoidModel.Zivi:slip=Math.Pow(r,1.0/3);break;
-                case VoidModel.Smith:slip=.4+.6*Math.Sqrt((r+.4*u)/(1+.4*u));break;
+                case VoidModel.Smith:slip=.4+.6*Math.Sqrt((r*x+.4*(1-x))/(x+.4*(1-x)));break;
                 case VoidModel.RouhaniAxelsson:
                     if(!(d>0 && flux>0 && sigma>0))throw new ArgumentException("漂移流模型要求正管径、质量通量和表面张力。");
                     const double g=9.80665;
@@ -64,7 +64,7 @@ namespace RefpropQuery
                     return (x/v)/(c0*(x/v+(1-x)/l)+drift/flux);
                 default:throw new ArgumentOutOfRangeException("model");
             }
-            return 1/(1+slip*u/r);
+            return x/(x+slip*(1-x)/r);
         }
 
         // Uniform heat flux per internal volume. Split each panel exactly at the
@@ -73,6 +73,7 @@ namespace RefpropQuery
         {
             if(volume==0)return;
             var path=cycle.Paths[evap?3:1];
+            // Uniform heat flux per unit internal volume. Fraction is heat duty, not measured length.
             var f=(evap?cycle.Evap:cycle.Cond).Fraction;
             var kg=evap?result.Evaporator:result.Condenser;
             for(int j=1;j<f.Count;j++){
@@ -83,13 +84,16 @@ namespace RefpropQuery
                     token.ThrowIfCancellationRequested();
                     double z=(k+.5)/n;
                     double pressure=a.P+z*(b.P-a.P),enthalpy=a.H+z*(b.H-a.H);
-                    if(table!=null){
+                    // End-point phase densities are local only for a pure fluid.
+                    if(table!=null && file.EndsWith(".FLD",StringComparison.OrdinalIgnoreCase) &&
+                        s.Model!=VoidModel.RouhaniAxelsson){
                         // Only the selected void model is needed for a provisional mass residual.
                         var state=table.EvalPH(pressure,enthalpy);
                         double density=state.D;
                         if(state.TwoPhase){
                             double liquid=table.EvalPQ(pressure,0).D,vapor=table.EvalPQ(pressure,1).D;
                             double voidage=Alpha(s.Model,state.Q,liquid,vapor,s.Diameter*.001,result.Flux,0);
+                            result.Liquid[(int)s.Model]+=dv*(1-voidage)*liquid;
                             density=voidage*vapor+(1-voidage)*liquid;
                         }
                         kg[(int)s.Model]+=dv*density;

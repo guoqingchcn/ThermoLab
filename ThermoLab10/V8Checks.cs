@@ -20,11 +20,11 @@ namespace RefpropQuery
         internal static void Baseline(){
             foreach(var branch in new[]{"ThermoLab6_Stage2","ThermoLab6_Stage3","ThermoLab6_Stage4","ThermoLab6_Stage5",
                 "ThermoLab7_AchpPhysics","ThermoLab7_BenchAndSpline","ThermoLab7_NetworkAndPfd"}){
-                Check(!Directory.Exists(Path.Combine(Root,branch))&&File.Exists(Path.Combine(Root,"_archive",branch,"build.bat")),branch);
+                Check(!Directory.Exists(Path.Combine(Root,"..","旧版",branch))&&File.Exists(Path.Combine(Root,"..","旧版","_archive",branch,"build.bat")),branch);
             }
-            string folder=Path.Combine(Root,"ThermoLab7");
-            var lines=File.ReadAllLines(Path.Combine(Root,"ThermoLab8","baseline.sha256"));
-            Check(lines.Length>0&&Directory.GetFiles(folder,"*",SearchOption.AllDirectories).Length==lines.Length,"baseline file count");
+            string folder=Path.Combine(Root,"..","旧版","ThermoLab7");
+            var lines=File.ReadAllLines(Path.Combine(Root,"..","旧版","ThermoLab8","baseline.sha256"));
+            Check(lines.Length>0&&V9Checks.Inventory(Path.GetFullPath(folder)).Count==lines.Length,"baseline file count");
             using(var hash=SHA256.Create()){
                 foreach(string line in lines){
                     string name=line.Substring(65);

@@ -185,6 +185,7 @@ namespace RefpropQuery
             Preferences.PathName=Path.Combine(dir,"prefs-"+Guid.NewGuid().ToString("N")+".xml");
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             try{
+                if(args.Contains("--audit")){AuditRegressionChecks.Run();Console.WriteLine("PASS");return 0;}
                 if(args.Contains("/bench")){BenchmarkChecks.Run(dir);Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--v7")){V7IntegrationChecks.Run(dir);Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--network")){NetworkPfdChecks.Run(dir);Console.WriteLine("PASS");return 0;}
@@ -193,24 +194,26 @@ namespace RefpropQuery
                 if(args.Contains("--dpi125")){V10ModernUiChecks.CheckDisplay(dir);Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--undo")){V8Checks.StressUndo(dir);Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--layout")){V10ModernUiChecks.RunLayout(dir);Console.WriteLine("PASS");return 0;}
-                if(args.Contains("--v10")){V10ModernUiChecks.Run(dir);Console.WriteLine("PASS");return 0;}
+                if(args.Contains("--v10")){V10ModernUiChecks.Run(dir);
+                Console.WriteLine("[16/16] AuditRegressionChecks");AuditRegressionChecks.Run();Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--v9")){V9Checks.Run(dir);Console.WriteLine("PASS");return 0;}
                 if(args.Contains("--v8")){V8Checks.Run(dir);Console.WriteLine("PASS");return 0;}
-                Console.WriteLine("[1/15] Validate");Validate();
-                Console.WriteLine("[2/15] ProfessionalChecks");ProfessionalChecks.Run(dir);
-                Console.WriteLine("[3/15] CycleChecks");CycleChecks.Run(dir);
-                Console.WriteLine("[4/15] Stage2Checks");Stage2Checks.Run(dir);
-                Console.WriteLine("[5/15] Stage3Checks");Stage3Checks.Run(dir);
-                Console.WriteLine("[6/15] Stage4Checks");Stage4Checks.Run(dir);
-                Console.WriteLine("[7/15] Stage5Checks");Stage5Checks.Run(dir);
-                Console.WriteLine("[8/15] UnifiedChecks");UnifiedChecks.Run(dir);
-                Console.WriteLine("[9/15] BenchmarkChecks");BenchmarkChecks.Run(dir);
-                Console.WriteLine("[10/15] AchpChecks");AchpChecks.Run(dir);
-                Console.WriteLine("[11/15] NetworkPfdChecks");NetworkPfdChecks.Run(dir);
-                Console.WriteLine("[12/15] V7IntegrationChecks");V7IntegrationChecks.Run(dir);
-                Console.WriteLine("[13/15] V8Checks");V8Checks.Run(dir);
-                Console.WriteLine("[14/15] V9Checks");V9Checks.Run(dir);
-                Console.WriteLine("[15/15] V10ModernUiChecks");V10ModernUiChecks.Run(dir);
+                Console.WriteLine("[1/16] Validate");Validate();
+                Console.WriteLine("[2/16] ProfessionalChecks");ProfessionalChecks.Run(dir);
+                Console.WriteLine("[3/16] CycleChecks");CycleChecks.Run(dir);
+                Console.WriteLine("[4/16] Stage2Checks");Stage2Checks.Run(dir);
+                Console.WriteLine("[5/16] Stage3Checks");Stage3Checks.Run(dir);
+                Console.WriteLine("[6/16] Stage4Checks");Stage4Checks.Run(dir);
+                Console.WriteLine("[7/16] Stage5Checks");Stage5Checks.Run(dir);
+                Console.WriteLine("[8/16] UnifiedChecks");UnifiedChecks.Run(dir);
+                Console.WriteLine("[9/16] BenchmarkChecks");BenchmarkChecks.Run(dir);
+                Console.WriteLine("[10/16] AchpChecks");AchpChecks.Run(dir);
+                Console.WriteLine("[11/16] NetworkPfdChecks");NetworkPfdChecks.Run(dir);
+                Console.WriteLine("[12/16] V7IntegrationChecks");V7IntegrationChecks.Run(dir);
+                Console.WriteLine("[13/16] V8Checks");V8Checks.Run(dir);
+                Console.WriteLine("[14/16] V9Checks");V9Checks.Run(dir);
+                Console.WriteLine("[15/16] V10ModernUiChecks");V10ModernUiChecks.Run(dir);
+                Console.WriteLine("[16/16] AuditRegressionChecks");AuditRegressionChecks.Run();
                 Console.WriteLine("PASS");return 0;
             }
             catch(Exception e){Console.Error.WriteLine(e);return 1;}

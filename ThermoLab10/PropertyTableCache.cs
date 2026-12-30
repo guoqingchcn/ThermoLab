@@ -108,7 +108,7 @@ namespace RefpropQuery
         internal static FastFluidTable ForCycle(string file,double lo,double hi,CancellationToken token){
             token.ThrowIfCancellationRequested();
             var previous=recent;
-            if(previous!=null&&previous.ReferenceState==RefpropNative.ReferenceState&&previous.File==file&&previous.MinP<=lo&&previous.MaxP>=hi)return previous;
+            if(previous!=null&&previous.epoch==RefpropNative.ReferenceEpoch&&previous.ReferenceState==RefpropNative.ReferenceState&&previous.File==file&&previous.MinP<=lo&&previous.MaxP>=hi)return previous;
             var result=new FastFluidTable(file,lo,hi,48,64,token);
             recent=result;
             return result;
@@ -116,16 +116,18 @@ namespace RefpropQuery
         public static FastFluidTable Build(string file,double pMin,double pMax,int nP=48,int nH=64){
             return new FastFluidTable(file,pMin,pMax,nP,nH,CancellationToken.None);
         }
-        readonly bool legacy;
+        readonly bool legacy,mixture;
+        readonly int epoch;
         internal FastFluidTable(string file,double lo,double hi,int np,int nh,CancellationToken token,bool baseline=false){
             legacy=baseline;
             if(!(lo>0&&hi>lo&&Number.Valid(hi))||np<5||nh<5)throw new ArgumentOutOfRangeException("grid");
             File=file;MinP=lo;MaxP=hi;
             lock(RefpropNative.Gate){
+                epoch=RefpropNative.ReferenceEpoch;
                 ReferenceState=RefpropNative.ReferenceState;
                 var lim=RefpropNative.Limits(file);
                 CriticalT=lim.Critical.T;CriticalP=lim.Critical.P;mass=lim.Critical.M;
-                bool mix=file.StartsWith("@")||file.EndsWith(".MIX",StringComparison.OrdinalIgnoreCase);
+                bool mix=mixture=file.StartsWith("@")||file.EndsWith(".MIX",StringComparison.OrdinalIgnoreCase);
                 // SATP becomes singular at Pc. Never extrapolate a tie line across it.
                 saturationCap=CriticalP*(mix ? 0.995:.999);
                 criticalBand=CriticalP*.96;
@@ -278,20 +280,20 @@ namespace RefpropQuery
             }
         }
         void CheckReference(){
-            if(ReferenceState!=RefpropNative.TableReference)
+            if(epoch!=RefpropNative.ReferenceEpoch||ReferenceState!=RefpropNative.TableReference)
                 throw new InvalidOperationException("Property table reference state has changed.");
         }
         StatePoint Solve(double p,double target,int mode){
             CheckReference();
             if(!(p>=MinP&&p<=MaxP))throw new ArgumentOutOfRangeException("p");
-            if(p<criticalBand||p>1.08*CriticalP)return Interpolate(p,target,mode);
-            if(p>=CriticalP){
+            if(!Number.Valid(target))throw new ArgumentOutOfRangeException("target");
+            if(p<criticalBand||p>=CriticalP){
                 try{
-                    var estimate=Interpolate(p,target,mode);
-                    if(Math.Abs(estimate.T-CriticalT)>=3.0)return estimate;
-                }catch(ArgumentOutOfRangeException){
-                    // Near the heat-capacity peak even a bracketed inverse can stall.
-                }
+                    StatePoint v=Interpolate(p,target,mode);
+                    CheckReference();
+                    return v;
+                }catch(ArithmeticException){ /* non-monotonic slope or inversion failure */ }
+                catch(ArgumentOutOfRangeException){if(p<criticalBand)throw;}
             }
             return mode==2?Native("TP",target,p):Native(mode==0?"PH":"PS",p,target);
         }
@@ -305,11 +307,37 @@ namespace RefpropQuery
             }else tag=999;
             Node left=g.At(x,0),right=g.At(x,1);
             double min=Value(left,mode),max=Value(right,mode);
-            if(!(target>=min-1e-10&&target<=max+1e-10&&max>min))throw new ArgumentOutOfRangeException("target");
+            if(!(max>min))throw new ArithmeticException("Degenerate table interval");
+            if(!(target>=min-1e-10&&target<=max+1e-10))throw new ArgumentOutOfRangeException("target");
             double lo=0,hi=1,f=Math.Min(1,Math.Max(0,(target-min)/(max-min)));
             for(int j=0;j<24;j++){
                 var v=g.At(x,f);double err=Value(v,mode)-target;
-                if(Math.Abs(err)<1e-10)return State(p,v,g==b.Wet?f:tag);
+                if(Math.Abs(err)<1e-10){
+                    if(g==b.Wet){
+                        if(f<1e-4||f>1-1e-4||mode==2&&Math.Min(v.T-left.T,right.T-v.T)<.01)
+                            throw new ArithmeticException("Saturation lip");
+                        return State(p,v,f);
+                    }
+                    if(b.Wet==null)tag=v.T<CriticalT?-998:999;
+                    var result=State(p,v,tag);
+                    // Along an isobar dH = T dS = Cp dT. Test the local slopes,
+                    // including both sides of the cell, before accepting a state.
+                    double df=1e-5;
+                    Node a=g.At(x,Math.Max(0,f-df)),z=g.At(x,Math.Min(1,f+df));
+                    double dt=z.T-a.T,dh=z.H-a.H;
+                    double cp=dh/dt, beta=(z.V-a.V)/(v.V*dt);
+                    if(!(dh>0&&dt>0&&cp>0&&Number.Valid(cp)&&Number.Valid(beta)) ||
+                        Math.Abs(v.T*(z.S-a.S)/dh-1)>1e-4 ||
+                        Math.Abs(beta)>.05 ||
+                        (b.Wet!=null&&Math.Abs(v.T-(g==b.Liquid?right.T:left.T))<.15) ||
+                        (b.Wet==null&&(mixture||Math.Abs(v.T-CriticalT)<.12*CriticalT ||
+                         Math.Abs(v.T-CriticalT*Math.Pow(p/CriticalP,.16))<.08*CriticalT)))
+                        throw new ArithmeticException("Unsafe property slope or phase boundary");
+                    if(f>df&&f<1-df&&Math.Abs((z.H-v.H)/(z.T-v.T)-(v.H-a.H)/(v.T-a.T))>cp*1e-4)
+                        throw new ArithmeticException("Unresolved Cp gradient");
+                    result.Cp=cp;result.Beta=beta;
+                    return result;
+                }
                 if(err>0)hi=f;else lo=f;
                 // At fixed pressure dh/ds = T. For the quality and temperature
                 // inversions differentiate the very same polynomial numerically.
@@ -323,7 +351,7 @@ namespace RefpropQuery
                 double next=f-err/d;
                 f=next>lo&&next<hi?next:(lo+hi)*.5;
             }
-            throw new ArgumentOutOfRangeException("target","代理插值反算未收敛。");
+            throw new ArithmeticException("代理插值反算未收敛。");
         }
         internal StatePoint EvalTQ(double t,double q){
             CheckReference();

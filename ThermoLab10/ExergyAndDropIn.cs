@@ -30,12 +30,22 @@ namespace RefpropQuery
             double t=s.T0+273.15,m=r.Main,j=r.Injected,g=r.Flow;
             var d=RefpropNative.Query(r.File,"TP",t,s.P0,false,true);
             var result=new ExergyResult{Dead=d};
-            Func<StatePoint,double> ex=v=>v.H-d.H-t*(v.S-d.S);
+            StatePoint liquidDead=d,vaporDead=d;
+            if(s.Kind==Topology.Flash&&r.Throttle.Split.Feed.Mole.Length>1){
+                liquidDead=RefpropNative.QueryComposition(r.File,"TP",t,s.P0,false,true,r.Throttle.Split.Liquid);
+                vaporDead=RefpropNative.QueryComposition(r.File,"TP",t,s.P0,false,true,r.Throttle.Split.Vapor);
+            }
+            Func<StatePoint,double> ex=delegate(StatePoint v){
+                StatePoint dead=v==r.Injection?vaporDead:
+                    v==r.Liquid||v==r.Four||v==r.One||v==r.Suction||v==r.First?liquidDead:d;
+                return v.H-dead.H-t*(v.S-dead.S);
+            };
             foreach(var point in r.Points)result.Physical.Add(point.Key,ex(point.Value));
             Action<string,double,double> add=delegate(string name,double entropy,double fuel){
                 double loss=t*entropy;
                 if(!Number.Valid(loss))throw new InvalidOperationException("熵产计算无效，请核对外侧流体温度。");
-                if(loss< -1e-6)r.Notes.Add(name+" 熵产为负，请检查换热方向或物性。");
+                if(loss< -1e-7 && r.Feasible)throw new InvalidOperationException(name+" 熵产为负，请检查换热方向或物性。");
+                if(loss<0 && loss>=-1e-7)loss=0;
                 result.Parts.Add(new ExergyPart{Name=name,Loss=loss,
                     Efficiency=fuel>1e-10&&loss>=-1e-6?1-loss/fuel:double.NaN});
             };
@@ -76,6 +86,11 @@ namespace RefpropQuery
                 result.RejectionLoss=t*(r.Heat/t-dsHot);
                 result.ColdResidual=r.Total-result.ColdGain-result.Destroyed-result.RejectionLoss;
                 if(Math.Abs(result.ColdResidual)>=1e-5)throw new InvalidOperationException("仅制冷㶲衡算未通过。");
+            }
+            if(!r.Feasible){
+                r.Notes.Add("不可行点仅供夹点诊断，不报告㶲损与效率。");
+                foreach(var part in result.Parts)part.Loss=part.Share=part.Efficiency=double.NaN;
+                result.Residual=result.ColdResidual=result.Destroyed=result.RejectionLoss=double.NaN;
             }
             result.Efficiency=r.Feasible?result.Useful/r.Total:double.NaN;
             return result;

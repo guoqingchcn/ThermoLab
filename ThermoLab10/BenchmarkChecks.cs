@@ -60,6 +60,7 @@ namespace RefpropQuery
         static void Points(Row[] rows)
         {
             double worst=0,independent=0;
+            var transport=new double[4];
             foreach(var row in rows){
                 string file=(string)row["file"],id=file+" "+Number.Show(N(row,"T"));
                 var s=RefpropNative.Query(file,"TP",N(row,"T"),N(row,"P"));
@@ -74,8 +75,13 @@ namespace RefpropQuery
                     double tol=key=="mu"?.04:key=="k"?(file=="R32.FLD"?.15:.03):key=="sigma"?.03:5e-4;
                     double err=Rel(values[i],N((Row)row["HEOS"],key),tol,id+" HEOS "+key);
                     if(i<11)independent=Math.Max(independent,err);
+                    else{
+                        transport[i-11]=Math.Max(transport[i-11],err);
+                        if(err>.03)Log("HEOS model discrepancy {0} {1}: {2:G9} vs {3:G9}, {4:P5}",id,key,values[i],N((Row)row["HEOS"],key),err);
+                    }
                 }
             }
+            Log("HEOS max mu {0:P5}, k {1:P5}, sigma {2:P5}, sigmaT {3:P5}",transport[0],transport[1],transport[2],transport[3]);
             Log("A {0} x 15 fields, max relative REFPROP {1:G4}, HEOS thermodynamics {2:G4}",rows.Length,worst,independent);
         }
 
